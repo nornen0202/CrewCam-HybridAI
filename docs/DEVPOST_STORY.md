@@ -24,10 +24,12 @@ The rear camera also checked a real plastic bottle on the phone in 14.153 second
 
 I tested the same role policy on one S25 Ultra with two virtual views of a generated first-birthday video. Both views started on the same source frame. Keeping both wide prompted a retry on the later frame. When I applied the suggested crop to B, real on-device requests measured A as wide and B as medium on that same later frame. Both views then played side by side from one decoder. The source, crop and per-request records make the comparison reproducible.
 
+Two physical phones also filmed a six-second rover clip on a Galaxy Tab. The S25 Ultra and Fold8 both started wide and accepted their cues. After the Fold8 zoomed in, CrewCam checked a new camera frame on each phone and verified wide on A and medium on B. Each phone saved its own original. The S25 Ultra used Nano locally. The Fold8 used an authorized cloud retry after its local answer failed validation. The operator controlled this trial from a PC through USB. A later change to the mounts put the rover near B’s edge and CrewCam requested another adjustment. [Paired trial and recording limitations](validation/2026-11-28/README.md)
+
 ## What I learned
 
 A model can locate an object while its framing remains ambiguous. It can also return two coordinates for the same field. CrewCam rejects duplicate fields and keeps uncertain framing out of a crew verdict. A routing preference alone also cannot identify where an image was processed. The app records the source on each actual Firebase response.
 
 ## What comes next
 
-The next field trial pairs the S25 Ultra and Fold8 for a take with an accepted cue, a visible physical adjustment, a new verdict from both cameras and two saved originals. That pair will also be compared with unassisted filming and a verbal wide/close assignment. The validation report distinguishes the one-phone measurements from these remaining trials.
+The next comparison measures how often an entire action stays visible when operators use CrewCam, film unassisted or agree on wide and close shots verbally. The current tests measure framing at the moment of each check.
