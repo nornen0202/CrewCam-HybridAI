@@ -82,6 +82,31 @@ class FrameGroundingTest {
 
     @Test fun repeatedCoordinatesFromNanoCannotChooseAnAngle() {
         val duplicate = reply("WIDE").replace("\"box_2d\":", "\"box_2d\":[0,0,990,990],\"box_2d\":")
-        assertThrows(LocalOutputFailure::class.java) { FrameGroundingContract.parse(duplicate) }
+        val error = assertThrows(LocalOutputFailure::class.java) { FrameGroundingContract.parse(duplicate) }
+        assertEquals("DUPLICATE_FIELD", error.kind)
+    }
+
+    @Test fun typedAndTextResponsesUseTheSameFramingPolicy() {
+        val typed = FramingResponse("target visible extent", true, true, listOf(350, 350, 650, 650), false)
+        val expected = FrameGroundingContract.parse(reply("WIDE"))
+        val actual = FrameGroundingContract.measure(typed)
+        assertEquals(expected.framing, actual.framing)
+        assertEquals(expected.tightenSafe, actual.tightenSafe)
+        assertEquals(expected.observation.toString(), actual.observation.toString())
+        assertEquals(FramingIssue.REFERENCE, FrameGroundingContract.measure(typed, UnitBox.around(.9f, .9f)).issue)
+    }
+
+    @Test fun typedShapeDoesNotWaiveBoundsOrGeometry() {
+        val visible = FramingResponse("orange ball", true, true, listOf(0, 0, 0, 0), false)
+        for ((box, kind) in listOf(listOf(0, 0, 10) to "BOX_LENGTH", listOf(0, 0, 1001, 900) to "BOX_BOUNDS",
+            listOf(0, 0, 0, 0) to "BOX_ORDER", listOf(500, 100, 100, 500) to "BOX_ORDER")) {
+            val error = assertThrows(LocalOutputFailure::class.java) {
+                FrameGroundingContract.measure(visible.copy(box_2d = box))
+            }
+            assertEquals(kind, error.kind)
+        }
+        val missing = FrameGroundingContract.measure(visible.copy(target_visible = false, extent_clear = false))
+        assertEquals(FramingIssue.MISSING, missing.issue)
+        assertFalse(missing.tightenSafe)
     }
 }

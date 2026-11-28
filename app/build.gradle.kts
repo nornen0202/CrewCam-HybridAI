@@ -1,6 +1,8 @@
 plugins {
     id("com.android.application")
     kotlin("android")
+    kotlin("plugin.serialization")
+    id("com.google.devtools.ksp")
 }
 
 if (file("google-services.json").isFile) {
@@ -15,8 +17,8 @@ android {
         applicationId = "com.galaxycrew.crewcam.hybrid"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3-hybrid"
+        versionCode = 4
+        versionName = "0.4-hybrid"
         testInstrumentationRunner = "com.galaxycrew.crewcam.CrewUiChecks"
     }
     buildFeatures { buildConfig = true }
@@ -38,6 +40,8 @@ dependencies {
     implementation("com.google.guava:guava:31.0.1-android")
     implementation("com.google.firebase:firebase-ai:18.2.0")
     implementation("com.google.firebase:firebase-ai-ondevice:16.0.0-beta08")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+    ksp("com.google.firebase:firebase-ai-ksp-processor:17.0.0")
     debugImplementation("com.google.firebase:firebase-appcheck-debug:20.1.0")
     releaseImplementation("com.google.firebase:firebase-appcheck-playintegrity:20.1.0")
     testImplementation("junit:junit:4.13.2")

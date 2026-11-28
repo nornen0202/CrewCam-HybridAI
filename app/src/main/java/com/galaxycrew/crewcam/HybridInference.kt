@@ -9,6 +9,8 @@ import com.google.firebase.ai.InferenceSource
 import com.google.firebase.ai.OnDeviceConfig
 import com.google.firebase.ai.OnDeviceModelOption
 import com.google.firebase.ai.OnDeviceModelStatus
+import com.google.firebase.ai.type.FirebaseAIOnDeviceNotAvailableException
+import com.google.firebase.ai.type.FirebaseAIOnDeviceUnknownException
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.PublicPreviewAPI
 import com.google.firebase.ai.type.content
@@ -37,11 +39,14 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
         FirebaseApp.getInstance(), GenerativeBackend.googleAI()
     )
 
-    private fun model(route: Route, option: OnDeviceModelOption = OnDeviceModelOption.STABLE) = firebase().generativeModel(
+    private fun model(route: Route, option: OnDeviceModelOption = OnDeviceModelOption.STABLE,
+                      textOutput: Boolean = route == Route.CLOUD) = firebase().generativeModel(
         modelName = CLOUD_MODEL,
         generationConfig = generationConfig {
-            responseMimeType = "application/json"
-            responseSchema = SubjectExtent.cloudSchema
+            if (textOutput) {
+                responseMimeType = "application/json"
+                responseSchema = SubjectExtent.cloudSchema
+            }
             temperature = 0f
         },
         onDeviceConfig = OnDeviceConfig(mode = when (route) {
@@ -114,7 +119,7 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
             ),
         ).generateContent(prompt)
         check(response.inferenceSource == InferenceSource.ON_DEVICE)
-        PhotoCandidateContract.parse(responseJson(response.text.orEmpty().trim()))
+        PhotoCandidateContract.parse(LocalResponseJson.unwrap(response.text.orEmpty().trim()))
     }
 
     private class InvalidLocalReply(val request: String, cause: LocalOutputFailure) : Exception(cause)
@@ -164,13 +169,28 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
             val local = when { stableProbe -> inspect(OnDeviceModelOption.STABLE); route != Route.CLOUD -> preferredModel(); else -> null }
             receipt.put("local_category", local?.option?.toString() ?: JSONObject.NULL)
                 .put("local_status", local?.status?.toString() ?: JSONObject.NULL)
-            val ai = model(route, local?.option ?: OnDeviceModelOption.STABLE)
+            val option = local?.option ?: OnDeviceModelOption.STABLE
+            val ai = model(route, option)
             val prompt = content {
                 image(frame.bitmap)
                 text(FrameGroundingContract.prompt(subject, retryOf != null, located?.match?.region))
             }
             val sdkStart = SystemClock.elapsedRealtime()
-            val response = ai.generateContent(prompt)
+            val structured = if (route == Route.CLOUD) null else try {
+                ai.generateObject(FramingResponse.firebaseAISchema(), prompt)
+            } catch (e: Exception) {
+                // Some installed engines can generate text but reject typed inference.
+                if (local?.status != OnDeviceModelStatus.AVAILABLE ||
+                    e !is FirebaseAIOnDeviceNotAvailableException && e !is FirebaseAIOnDeviceUnknownException) throw e
+                receipt.put("structured_error_type", e.javaClass.simpleName)
+                    .put("structured_cause_type", e.cause?.javaClass?.simpleName ?: JSONObject.NULL)
+                null
+            }
+            val response = when {
+                structured != null -> structured.response
+                route == Route.CLOUD -> ai.generateContent(prompt)
+                else -> model(route, option, textOutput = true).generateContent(prompt)
+            }
             val source = when (response.inferenceSource) {
                 InferenceSource.ON_DEVICE -> "ON_DEVICE"
                 InferenceSource.IN_CLOUD -> "IN_CLOUD"
@@ -178,6 +198,7 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
             }
             receipt.put("source", source).put("sdk_ms", SystemClock.elapsedRealtime() - sdkStart)
                 .put("response_model", response.modelVersion ?: JSONObject.NULL)
+                .put("output_mode", if (structured != null) "structured" else "text")
             check(route != Route.PRIVATE || source == "ON_DEVICE")
             check(route != Route.CLOUD || source == "IN_CLOUD")
             if (source == "ON_DEVICE") {
@@ -188,18 +209,29 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
                 receipt.put("local_model", localName ?: JSONObject.NULL)
             }
             val raw = response.text.orEmpty().trim()
-            if (frame.origin == "generated sample") receipt.put("sample_response", raw.take(1600))
-            val text = responseJson(raw)
-            val grounding = try { FrameGroundingContract.parse(text, located?.match?.region) }
-                catch (e: LocalOutputFailure) {
-                    if (source == "ON_DEVICE") throw InvalidLocalReply(receipt.getString("request"), e)
-                    throw e
+            if (frame.origin == "generated sample" && raw.isNotEmpty() &&
+                (structured == null || source == "IN_CLOUD")) receipt.put("sample_response", raw.take(1600))
+            val anchor = located?.match?.region
+            val grounding = try {
+                if (source == "ON_DEVICE" && structured != null) {
+                    val observation = LocalResponseJson.contract { structured.getObject() } ?: throw LocalOutputFailure(
+                        "EMPTY_STRUCTURED_RESPONSE", "The device did not return a structured observation."
+                    )
+                    FrameGroundingContract.measure(observation, anchor)
+                } else {
+                    FrameGroundingContract.parse(LocalResponseJson.unwrap(raw), anchor)
                 }
+            } catch (e: LocalOutputFailure) {
+                receipt.put("output_failure", e.kind)
+                if (source == "ON_DEVICE") throw InvalidLocalReply(receipt.getString("request"), e)
+                throw e
+            }
             receipt.put("result", "valid").put("framing", grounding.framing).put("grounding", grounding.observation)
             return Reading(grounding, receipt)
         } catch (e: Exception) {
             receipt.put("result", if (e is CancellationException) "cancelled" else "failed")
                 .put("error_type", e.javaClass.simpleName)
+                .put("cause_type", e.cause?.javaClass?.simpleName ?: JSONObject.NULL)
             throw e
         } finally {
             receipt.put("elapsed_ms", SystemClock.elapsedRealtime() - started)
@@ -209,7 +241,5 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
 
     private companion object {
         const val CLOUD_MODEL = "gemini-3.5-flash-lite"
-        val fencedJson = Regex("""^`{3}(?:json)?\s*(\{[\s\S]*\})\s*`{3}$""", RegexOption.IGNORE_CASE)
-        fun responseJson(raw: String) = fencedJson.matchEntire(raw)?.groupValues?.get(1) ?: raw
     }
 }

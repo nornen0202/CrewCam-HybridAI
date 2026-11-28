@@ -24,6 +24,7 @@ Both phones filmed the generated rover on a Galaxy Tab. The lead and member exch
 | `79450daa-852f-4959-91f6-382abf7920a9` | Seven zoom-in presses after the mounts were adjusted | B's subject was near the edge. Both screens requested another adjustment. |
 | `e9bd38e6-22fb-445b-8635-4fcf69c8bac4` | Six zoom-in presses with those mounts | B's subject was still near the edge. |
 | `5f4ffae7-9384-429f-bcd6-fd3d89d37a5e` | Six zoom-in presses, with the tablet image placed 20 pixels lower throughout this run | A held WIDE and B reached MEDIUM. Both verified the new views and recorded the played scene. |
+| `0d8621c6-71b8-440b-ba95-307f5da907ac` | Same shifted stage, both roles accepted, B held WIDE without applying the zoom | Both phones rejected the fresh views because the requested second angle was missing. |
 
 In the first run the initial observations were both WIDE. The lead's initial round `86c1cda6-e1f6-449a-a884-54439f20c925` used A sensor `856372298599081` (ON_DEVICE) and B sensor `335053907809283` (IN_CLOUD after a local format retry). The accepted cue led to fresh round `2ecc6d35-4397-42c5-81be-929d073bb78a`, A sensor `856522801096790` (ON_DEVICE), B sensor `335201073747835` (IN_CLOUD). Both saved originals decoded through 1,616 frames. Their SHA-256 digests were `487f5409d0ecfa1d4b87503bb05f742b0f168a5e3f1566b9335a758cc5bda233` (A) and `55d1e86aa3d86a39f6f04c7f9546bd823357dc176b42c1b10f6abda03aa62158` (B). The first recording exposed part of the desk on A. The rover left B's frame during travel. The fresh verdict describes the moment of the check. Continuous tracking during capture was not measured.
 
@@ -35,6 +36,8 @@ For the fourth run, the tablet played a derivative with the entire source shifte
 | Z Fold8 | 1,213 | `e14abb77912bb509df926644997751b39c6955babdb58d39bf824cbe40107112` |
 
 At playback the S25 Ultra original contains the team and the full crossing. It needs a 180-degree rotation for upright viewing. The Fold8 original shows the rover and the tape at the start of the crossing, then the rover exits on the right. The display pixel pattern is visible in the close shot. The signed app checked the opening composition once before filming.
+
+For the unchanged-framing control, both operators accepted the identical wide/medium assignment. They marked ready with B still wide. Initial round `26d3d507-fc4c-427b-9f46-1f80e46bc4d1` used sensors A `857821780592831` and B `336499722378866`. Fresh round `60e9e286-701a-4a5d-80fd-149d00efcc86` used A `857883287701581` and B `336561760168033`. Both views remained WIDE and both phones displayed `The fresh views still miss a requested framing. Check the scene again.` Together these two runs test whether accepting an instruction is enough to pass the check. An unassisted-versus-verbal comparison of finished footage is still unmeasured.
 
 ### Why the Fold8 retried in the cloud
 

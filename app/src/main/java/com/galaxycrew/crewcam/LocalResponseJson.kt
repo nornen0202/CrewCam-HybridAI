@@ -7,6 +7,10 @@ internal class LocalOutputFailure(val kind: String, message: String, cause: Thro
     IllegalArgumentException(message, cause)
 
 internal object LocalResponseJson {
+    private val fenced = Regex("""^`{3}(?:json)?\s*(\{[\s\S]*\})\s*`{3}$""", RegexOption.IGNORE_CASE)
+
+    fun unwrap(text: String): String = fenced.matchEntire(text)?.groupValues?.get(1) ?: text
+
     /** Schema failures are reported before an observation can reach the crew. */
     fun <T> contract(block: () -> T): T = try { block() } catch (error: Exception) {
         throw when (error) {
@@ -18,7 +22,8 @@ internal object LocalResponseJson {
     }
     fun parse(text: String): JSONObject {
         try {
-            require(text.isNotBlank() && text.length <= 16_000)
+            if (text.isBlank()) throw LocalOutputFailure("EMPTY_RESPONSE", "The model returned no text.")
+            require(text.length <= 16_000)
             val reader = JSONTokener(text)
             require(reader.nextClean() == '{')
             val value = JSONObject()
@@ -26,7 +31,8 @@ internal object LocalResponseJson {
             while (next != '}') {
                 require(next == '"')
                 val key = reader.nextString(next)
-                require(!value.has(key) && reader.nextClean() == ':') { "Repeated or malformed field" }
+                if (value.has(key)) throw LocalOutputFailure("DUPLICATE_FIELD", "The model repeated a response field.")
+                require(reader.nextClean() == ':')
                 value.put(key, reader.nextValue())
                 next = reader.nextClean()
                 if (next != '}') {
@@ -37,6 +43,8 @@ internal object LocalResponseJson {
             }
             require(reader.nextClean() == '\u0000')
             return value
+        } catch (error: LocalOutputFailure) {
+            throw error
         } catch (error: Exception) {
             throw LocalOutputFailure("MALFORMED_JSON",
                 "모델 응답을 완성하지 못해 배포하지 않았습니다. 같은 장면을 유지하고 다시 분석해주세요.", error)

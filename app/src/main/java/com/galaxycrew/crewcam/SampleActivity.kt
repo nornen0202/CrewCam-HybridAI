@@ -8,10 +8,12 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.appcheck.FirebaseAppCheck
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.util.Locale
 import java.util.UUID
@@ -46,7 +48,12 @@ class SampleActivity : ComponentActivity() {
             try {
                 display = withTimeout(100_000) {
                     when (index) {
-                        0 -> inference.readiness()
+                        0 -> {
+                            val readiness = inference.readiness()
+                            val previous = withContext(Dispatchers.IO) { journal.previousSampleFailures() }
+                            if (previous.isEmpty()) readiness else readiness + "\nRecent 0.3 generated failures\n" +
+                                previous.entries.joinToString(" · ") { (kind, count) -> "$kind × $count" }
+                        }
                         1 -> { inference.download(screen::status); inference.readiness() }
                         5 -> if (FirebaseAppCheck.getInstance().getAppCheckToken(false).await().token.isNotEmpty())
                             "App Check verified for this installation." else "App Check unavailable."
@@ -75,7 +82,12 @@ class SampleActivity : ComponentActivity() {
         val source = if (data.getString("source") == "ON_DEVICE") "ON DEVICE" else "IN CLOUD"
         val model = if (source == "ON DEVICE") data.optString("local_model") else data.optString("response_model")
         val retry = if (data.has("retry_of")) " · format retry" else ""
+        val observation = result.grounding.observation.getJSONObject("raw_observation")
+        val box = observation.getJSONArray("box_2d")
+        val output = if (data.has("structured_error_type")) "text fallback" else data.getString("output_mode")
         return result.grounding.framing + "  ·  " + source + "  ·  " + seconds + "\n" +
-            result.grounding.evidence + "\n" + model + retry
+            result.grounding.evidence + "\n" + model + retry + " · " + output + "\n" +
+            "Box (top, left, bottom, right) / 1000\n" + box +
+            " · visible " + observation.getBoolean("target_visible") + " · clear " + observation.getBoolean("extent_clear")
     }
 }
