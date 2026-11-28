@@ -39,6 +39,13 @@ internal object FrameGroundingContract {
         append("Return one JSON object with evidence, target_visible, extent_clear, box_2d and frame_edge_cut, each once.")
     }
 
+    fun textPrompt(subject: String, retry: Boolean, anchor: UnitBox?) = buildString {
+        append(prompt(subject, retry, anchor))
+        append("\nUse only the current photograph's evidence and coordinates. ")
+        append("Illustrative JSON for a different photograph:\n")
+        append("""{"evidence":"white mug beside a book","target_visible":true,"extent_clear":true,"box_2d":[198,535,514,802],"frame_edge_cut":false}""")
+    }
+
     fun parse(text: String, anchor: UnitBox? = null): GroundedFraming = LocalResponseJson.contract {
         val value = LocalResponseJson.parse(text)
         require(value.keys().asSequence().toSet() == setOf("evidence", "target_visible", "extent_clear", "box_2d", "frame_edge_cut"))

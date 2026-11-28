@@ -109,4 +109,15 @@ class FrameGroundingTest {
         assertEquals(FramingIssue.MISSING, missing.issue)
         assertFalse(missing.tightenSafe)
     }
+
+    @Test fun legacyTextPromptUsesAValidPositiveExampleOutsideTheTypedPrompt() {
+        val subject = "orange ball"
+        val typed = FrameGroundingContract.prompt(subject)
+        assertFalse(typed.contains("Illustrative JSON"))
+        val legacy = FrameGroundingContract.textPrompt(subject, retry = false, anchor = null)
+        assertTrue(legacy.contains("If absent, use false for both visibility and clarity, with four zero coordinates."))
+        val example = FrameGroundingContract.parse(legacy.substringAfterLast('\n'))
+        assertEquals("white mug beside a book", example.evidence)
+        assertEquals("WIDE", example.framing)
+    }
 }

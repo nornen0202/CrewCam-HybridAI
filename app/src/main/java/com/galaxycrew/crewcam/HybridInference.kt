@@ -171,9 +171,10 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
                 .put("local_status", local?.status?.toString() ?: JSONObject.NULL)
             val option = local?.option ?: OnDeviceModelOption.STABLE
             val ai = model(route, option)
+            val anchor = located?.match?.region
             val prompt = content {
                 image(frame.bitmap)
-                text(FrameGroundingContract.prompt(subject, retryOf != null, located?.match?.region))
+                text(FrameGroundingContract.prompt(subject, retryOf != null, anchor))
             }
             val sdkStart = SystemClock.elapsedRealtime()
             val structured = if (route == Route.CLOUD) null else try {
@@ -189,7 +190,10 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
             val response = when {
                 structured != null -> structured.response
                 route == Route.CLOUD -> ai.generateContent(prompt)
-                else -> model(route, option, textOutput = true).generateContent(prompt)
+                else -> model(route, option, textOutput = true).generateContent(content {
+                    image(frame.bitmap)
+                    text(FrameGroundingContract.textPrompt(subject, retryOf != null, anchor))
+                })
             }
             val source = when (response.inferenceSource) {
                 InferenceSource.ON_DEVICE -> "ON_DEVICE"
@@ -211,7 +215,6 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
             val raw = response.text.orEmpty().trim()
             if (frame.origin == "generated sample" && raw.isNotEmpty() &&
                 (structured == null || source == "IN_CLOUD")) receipt.put("sample_response", raw.take(1600))
-            val anchor = located?.match?.region
             val grounding = try {
                 if (source == "ON_DEVICE" && structured != null) {
                     val observation = LocalResponseJson.contract { structured.getObject() } ?: throw LocalOutputFailure(

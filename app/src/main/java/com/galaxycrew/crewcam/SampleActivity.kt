@@ -23,12 +23,16 @@ class SampleActivity : ComponentActivity() {
     private lateinit var journal: RunJournal
     private lateinit var screen: SampleScreen
     private var running = false
+    private var recentSample: JSONObject? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         journal = RunJournal(this)
-        inference = HybridInference(journal::append)
+        inference = HybridInference { event ->
+            journal.append(event)
+            if (event.optString("origin") == "generated sample") recentSample = event
+        }
         screen = SampleScreen(this, ::runCheck) { finish() }
         setContentView(screen.root)
         screen.showImage(SampleCheck.frame().bitmap, SampleCheck.View.WIDE.caption)
@@ -41,6 +45,7 @@ class SampleActivity : ComponentActivity() {
     private fun runCheck(index: Int) {
         if (running) return
         running = true
+        recentSample = null
         screen.enabled(false)
         screen.status("Checking…")
         lifecycleScope.launch {
@@ -63,13 +68,24 @@ class SampleActivity : ComponentActivity() {
                 }
             } catch (e: TimeoutCancellationException) { display = "The check timed out. Try again." }
             catch (e: CancellationException) { throw e }
-            catch (e: Exception) { display = checkError(e) }
+            catch (e: Exception) {
+                display = listOfNotNull(checkError(e), recentSample?.let(::failureContext)).joinToString("\n")
+            }
             finally {
                 screen.status(display); screen.enabled(true); running = false
                 journal.append(JSONObject().put("event", "sample_status").put("index", index).put("display", display.take(220)))
             }
         }
     }
+
+    private fun failureContext(receipt: JSONObject): String? {
+        val source = receipt.opt("source") as? String
+        return listOfNotNull(source, outputMode(receipt)).joinToString(" · ").takeIf { it.isNotEmpty() }
+    }
+
+    private fun outputMode(receipt: JSONObject): String? =
+        (receipt.opt("structured_error_type") as? String)?.let { "text fallback ($it)" }
+            ?: receipt.opt("output_mode") as? String
 
     private suspend fun sample(index: Int): String {
         val view = when (index) { 8 -> SampleCheck.View.MEDIUM; 9 -> SampleCheck.View.CLOSE; 10 -> SampleCheck.View.EMPTY; else -> SampleCheck.View.WIDE }
@@ -84,7 +100,7 @@ class SampleActivity : ComponentActivity() {
         val retry = if (data.has("retry_of")) " · format retry" else ""
         val observation = result.grounding.observation.getJSONObject("raw_observation")
         val box = observation.getJSONArray("box_2d")
-        val output = if (data.has("structured_error_type")) "text fallback" else data.getString("output_mode")
+        val output = outputMode(data).orEmpty()
         return result.grounding.framing + "  ·  " + source + "  ·  " + seconds + "\n" +
             result.grounding.evidence + "\n" + model + retry + " · " + output + "\n" +
             "Box (top, left, bottom, right) / 1000\n" + box +

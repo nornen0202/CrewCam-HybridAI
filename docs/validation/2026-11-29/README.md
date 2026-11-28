@@ -17,3 +17,15 @@ The numbered still-photo picker remains a separate on-device request. Unit tests
 ## Physical camera on the Fold8
 
 In an independent solo check, the Fold8 camera viewed the staged rover on the Galaxy Tab. The phone displayed **On this phone**, **Your view is wide**, and `Small blue wheeled rover on table · ON_DEVICE · nano-v4-fast · 1847 ms`. Run `c8b79095-47ca-41cf-a4d3-6b943c835302`, round `8a092809-0654-4375-ae38-9b7489669d53`, sensor `337420890554699`. A solo phone labels its own camera A. This result establishes a working strictly local physical-camera route for this scene and build.
+
+## S25 Ultra compatibility
+
+The same 0.4 APK on SM-S938N reported stable unavailable, preview_fast available (`nano-v4-fast`), and preview downloadable. Two strictly local orange-ball checks and one physical rover check failed with `MALFORMED_JSON`. The numbered photo selector still produced a green candidate around the light-blue ball in the bundled rehearsal and committed it after a tap. Fold8's `stable` and S25 Ultra's `preview_fast` are distinct installed categories.
+
+Version `0.4.1-hybrid (5)`, signed APK SHA-256 `8c81aaaebafb8c8b158fd719fe9a3e4da01c9454735de518baeb1625e79ebdd5`, supplies a valid worked example to the legacy text fallback. The strictly local generated fixture on the S25 Ultra still displayed `MALFORMED_JSON` and `ON_DEVICE · text fallback (FirebaseAIOnDeviceUnknownException)`. The SDK's typed request had failed, and the subsequent text response did not pass parsing. This trial leaves open which runtime input or reply feature caused the failure. Debug and release built, 32 JVM tests passed, and lint reported zero errors and ten warnings. Build staging matched 57/57 files.
+
+## Graduation on the tablet
+
+The November 19 graduation master was rejected for close-ups after viewing native face crops through the full turn and applause. The original 5 s tablet file shows distorted facial features during movement. The new local motion take and the separate Google Flow original use the same clean still as the reference. Flow generated one 1280×720 H.264 clip at 24 fps for five seconds, with AAC audio. The downloaded Flow original has SHA-256 `5a66a99ecdc32f0fc57550c9290d6c79d9d9ae463c3fea9036e781d883b820bc`. All 120 frames decoded and the file hash on the Galaxy Tab matched.
+
+Both signed 0.4.1 phones filmed the separate new local motion take (`710c4e1ab6fc7cdffc5e50cce6d8b35016e8fae2bb418427b9705c13b5e3e331`) in run `c2bedbb8-cfdc-418b-ac32-1e6a902fcebb`. Nearby STAR carried device metadata, USB was used for production control, and both phones were strictly local. The Fold8 located the graduate and red diploma in 6,668 ms. The S25 Ultra returned `MALFORMED_JSON`, so the operator framed and recorded this take manually. The two originals decoded to 1,586 and 1,588 frames. The wide camera retained all three faces, the diploma and the applause. The Fold8 crop emphasized the graduate and hands, with the lower edge of the diploma partly cut.
