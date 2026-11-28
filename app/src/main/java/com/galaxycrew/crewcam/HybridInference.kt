@@ -221,6 +221,8 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
                         "EMPTY_STRUCTURED_RESPONSE", "The device did not return a structured observation."
                     )
                     FrameGroundingContract.measure(observation, anchor)
+                } else if (source == "ON_DEVICE") {
+                    FrameGroundingContract.parseLocalText(raw, anchor)
                 } else {
                     FrameGroundingContract.parse(LocalResponseJson.unwrap(raw), anchor)
                 }

@@ -46,6 +46,9 @@ internal object FrameGroundingContract {
         append("""{"evidence":"white mug beside a book","target_visible":true,"extent_clear":true,"box_2d":[198,535,514,802],"frame_edge_cut":false}""")
     }
 
+    fun parseLocalText(text: String, anchor: UnitBox? = null): GroundedFraming =
+        parse(LocalResponseJson.unwrapLocalFrame(text), anchor)
+
     fun parse(text: String, anchor: UnitBox? = null): GroundedFraming = LocalResponseJson.contract {
         val value = LocalResponseJson.parse(text)
         require(value.keys().asSequence().toSet() == setOf("evidence", "target_visible", "extent_clear", "box_2d", "frame_edge_cut"))

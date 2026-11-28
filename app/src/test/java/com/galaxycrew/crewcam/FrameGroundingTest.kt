@@ -120,4 +120,48 @@ class FrameGroundingTest {
         assertEquals("white mug beside a book", example.evidence)
         assertEquals("WIDE", example.framing)
     }
+
+    @Test fun legacyLocalTextAcceptsTheObservedSingletonWithoutChangingTheBox() {
+        val raw = """
+            ```json
+            [
+              {"evidence":"orange oval shape in the center","target_visible":true,"extent_clear":true,"box_2d":[344,394,615,604],"frame_edge_cut":false}
+            ]
+            ```
+        """.trimIndent()
+        val reading = FrameGroundingContract.parseLocalText(raw)
+        assertEquals("WIDE", reading.framing)
+        assertEquals("[344,394,615,604]", reading.observation.getJSONObject("raw_observation").getJSONArray("box_2d").toString())
+        assertEquals("WIDE", FrameGroundingContract.parseLocalText("\n [${reply("WIDE")}] \t").framing)
+        assertThrows(LocalOutputFailure::class.java) {
+            FrameGroundingContract.parse(LocalResponseJson.unwrap(raw))
+        }
+    }
+
+    @Test fun legacyLocalTextRejectsBothObservedDuplicateRepliesBeforeDecoding() {
+        val replies = listOf(
+            """[{"box_2d": [373, 394, 644, 614], "evidence":"orange oval shape", "target_visible":true,"extent_clear":true,"box_2d":[334,394,614,602],"frame_edge_cut":false}]""",
+            """[{"box_2d": [373, 404, 595, 604], "label": "the orange ball", "box_2d": [343, 404, 614, 600], "label": "orange circle in the center"}]""",
+        )
+        for (reply in replies) {
+            val error = assertThrows(LocalOutputFailure::class.java) {
+                FrameGroundingContract.parseLocalText("```json\n$reply\n```")
+            }
+            assertEquals("DUPLICATE_FIELD", error.kind)
+        }
+    }
+
+    @Test fun legacyLocalTextRejectsAmbiguousWrappersTrailingContentAndWrongFields() {
+        val objectText = reply("WIDE")
+        val rejected = listOf(
+            "[]", "[[]]", "[[$objectText]]", "[$objectText,$objectText]", "[$objectText,]",
+            "[$objectText] more", "[$objectText] true", "[$objectText]{}", "[$objectText] \u0000more",
+            "[$objectText // trailing prose\n]", "$objectText // trailing prose",
+            "```json\n[$objectText]\n``` extra",
+            """[{"box_2d":[344,394,615,604],"label":"orange ball"}]""",
+        )
+        for (reply in rejected) assertThrows(reply, LocalOutputFailure::class.java) {
+            FrameGroundingContract.parseLocalText(reply)
+        }
+    }
 }
