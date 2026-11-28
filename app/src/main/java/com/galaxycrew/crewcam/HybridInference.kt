@@ -33,9 +33,11 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
     private val options = listOf(OnDeviceModelOption.STABLE, OnDeviceModelOption.PREVIEW_FAST, OnDeviceModelOption.PREVIEW)
     private data class LocalModel(val option: OnDeviceModelOption, val status: OnDeviceModelStatus, val name: String?)
 
-    private fun model(route: Route, option: OnDeviceModelOption = OnDeviceModelOption.STABLE) = FirebaseAI.getInstance(
+    private fun firebase() = FirebaseAI.getInstance(
         FirebaseApp.getInstance(), GenerativeBackend.googleAI()
-    ).generativeModel(
+    )
+
+    private fun model(route: Route, option: OnDeviceModelOption = OnDeviceModelOption.STABLE) = firebase().generativeModel(
         modelName = CLOUD_MODEL,
         generationConfig = generationConfig {
             responseMimeType = "application/json"
@@ -93,6 +95,26 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
             states += listOfNotNull(option.toString(), local.status.toString(), local.name).joinToString(" · ")
         }
         return states.joinToString("\n")
+    }
+
+    suspend fun photoCandidates(bitmap: Bitmap, subject: String): List<UnitBox> = withContext(Dispatchers.Default) {
+        val local = preferredModel()
+        if (local.status != OnDeviceModelStatus.AVAILABLE) return@withContext emptyList()
+        val prompt = content {
+            image(bitmap)
+            text(PhotoCandidateContract.prompt(subject))
+        }
+        val response = firebase().generativeModel(
+            modelName = CLOUD_MODEL,
+            onDeviceConfig = OnDeviceConfig(
+                mode = InferenceMode.ONLY_ON_DEVICE,
+                maxOutputTokens = 320,
+                temperature = 0f,
+                modelOption = local.option,
+            ),
+        ).generateContent(prompt)
+        check(response.inferenceSource == InferenceSource.ON_DEVICE)
+        PhotoCandidateContract.parse(responseJson(response.text.orEmpty().trim()))
     }
 
     private class InvalidLocalReply(val request: String, cause: LocalOutputFailure) : Exception(cause)
@@ -167,7 +189,7 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
             }
             val raw = response.text.orEmpty().trim()
             if (frame.origin == "generated sample") receipt.put("sample_response", raw.take(1600))
-            val text = fencedJson.matchEntire(raw)?.groupValues?.get(1) ?: raw
+            val text = responseJson(raw)
             val grounding = try { FrameGroundingContract.parse(text, located?.match?.region) }
                 catch (e: LocalOutputFailure) {
                     if (source == "ON_DEVICE") throw InvalidLocalReply(receipt.getString("request"), e)
@@ -188,5 +210,6 @@ internal class HybridInference(private val log: (JSONObject) -> Unit) {
     private companion object {
         const val CLOUD_MODEL = "gemini-3.5-flash-lite"
         val fencedJson = Regex("""^`{3}(?:json)?\s*(\{[\s\S]*\})\s*`{3}$""", RegexOption.IGNORE_CASE)
+        fun responseJson(raw: String) = fencedJson.matchEntire(raw)?.groupValues?.get(1) ?: raw
     }
 }

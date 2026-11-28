@@ -104,6 +104,8 @@ class RehearsalActivity : ComponentActivity() {
             if (uri != null) load(uri)
         }
     private var picker: PhotoPicker? = null
+    private var picking: Job? = null
+    private val photoInference = HybridInference { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -261,28 +263,26 @@ class RehearsalActivity : ComponentActivity() {
     }
 
     private fun selectSubject() {
+        if (step != Step.START || picking?.isActive == true || picker != null) return
         val src = source ?: return
         val name =
             subject.text.toString().trim().ifBlank {
                 return
             }
-        lifecycleScope.launch {
-            val movie =
-                try {
-                    withContext(Dispatchers.IO) { src.frame(0) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    status.text = "The opening still could not be read."
+        picking = lifecycleScope.launch {
+            try {
+                val movie = withContext(Dispatchers.IO) { src.frame(0) }
+                if (source !== src || step != Step.START || name != subject.text.toString().trim()) {
+                    movie.image.recycle()
                     return@launch
                 }
-            val bitmap = movie.viewport(VirtualCrop())
-            if (bitmap !== movie.image) movie.image.recycle()
-            val p =
-                PhotoPicker(
+                val bitmap = movie.viewport(VirtualCrop())
+                if (bitmap !== movie.image) movie.image.recycle()
+                val p = PhotoPicker(
                     this@RehearsalActivity,
                     Frame(bitmap, movie.id, "video rehearsal"),
                     name,
+                    photoInference::photoCandidates,
                 ) { ref ->
                     reference = ref
                     status.text =
@@ -292,13 +292,20 @@ class RehearsalActivity : ComponentActivity() {
                             ref.method +
                             ". Starting views use the later source frame."
                 }
-            picker = p
-            p.dialog.setOnDismissListener { if (picker === p) picker = null }
-            p.show()
+                picker = p
+                p.show { if (picker === p) picker = null }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                status.text = "The opening still could not be read."
+            } finally {
+                if (picking === coroutineContext[Job]) picking = null
+            }
         }
     }
 
     private fun checkViews(isFresh: Boolean) {
+        if (picking?.isActive == true || picker != null) return
         val src = source ?: return
         val name = subject.text.toString().trim()
         if (name.isBlank()) {
@@ -426,9 +433,16 @@ class RehearsalActivity : ComponentActivity() {
 
     private fun dp(v: Int) = (resources.displayMetrics.density * v + .5f).toInt()
 
+    override fun onStop() {
+        picking?.cancel()
+        picking = null
+        picker?.dismiss()
+        picker = null
+        super.onStop()
+    }
+
     override fun onDestroy() {
         job?.cancel()
-        picker?.dialog?.dismiss()
         source?.let {
             it.close()
             it.file.delete()

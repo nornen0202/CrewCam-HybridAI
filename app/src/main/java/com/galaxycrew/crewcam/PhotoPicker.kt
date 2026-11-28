@@ -1,6 +1,5 @@
 package com.galaxycrew.crewcam
 
-import android.app.Activity
 import android.app.Dialog
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -15,10 +14,13 @@ import android.view.Window
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.objects.ObjectDetection
-import com.google.mlkit.vision.objects.defaults.ObjectDetectorOptions
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
 import kotlin.math.abs
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal fun referencePixels(bitmap: Bitmap): IntArray {
     val side = AppearanceReference.SIDE
@@ -30,21 +32,23 @@ internal fun referencePixels(bitmap: Bitmap): IntArray {
 }
 
 internal class PhotoPicker(
-    private val activity: Activity,
+    private val activity: ComponentActivity,
     private val frame: Frame,
     private val name: String,
+    private val findCandidates: suspend (Bitmap, String) -> List<UnitBox>,
     private val chosen: (AppearanceReference) -> Unit,
 ) {
-    val dialog = Dialog(activity)
+    private val dialog = Dialog(activity)
     private val caption = TextView(activity)
     private val use = Button(activity)
     private val photo = PhotoSurface()
+    private var detection: Job? = null
     private var selected: UnitBox? = null
     private var method = ""
 
     private fun dp(value: Int) = (activity.resources.displayMetrics.density * value + .5f).toInt()
 
-    fun show() {
+    fun show(onDismiss: () -> Unit) {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         val root =
             LinearLayout(activity).apply {
@@ -60,7 +64,7 @@ internal class PhotoPicker(
             }
         )
         caption.apply {
-            text = "Tap an outlined object or drag around the subject."
+            text = "Tap a detail or drag a box. Looking for objects on this phone…"
             textSize = 14f
         }
         root.addView(caption)
@@ -70,7 +74,7 @@ internal class PhotoPicker(
             Button(activity).apply {
                 text = "Cancel"
                 isAllCaps = false
-                setOnClickListener { dialog.dismiss() }
+                setOnClickListener { dismiss() }
             }
         )
         use.text = "Use selection"
@@ -87,45 +91,45 @@ internal class PhotoPicker(
                     referencePixels(frame.bitmap),
                 )
             )
-            dialog.dismiss()
+            dismiss()
         }
         row.addView(use)
         root.addView(row)
         dialog.setContentView(root)
+        dialog.setOnDismissListener {
+            detection?.cancel()
+            onDismiss()
+        }
         dialog.show()
         dialog.window?.setLayout(-1, -1)
-        val options =
-            ObjectDetectorOptions.Builder()
-                .setDetectorMode(ObjectDetectorOptions.SINGLE_IMAGE_MODE)
-                .enableMultipleObjects()
-                .build()
-        runCatching {
-            val detector = ObjectDetection.getClient(options)
-            detector
-                .process(InputImage.fromBitmap(frame.bitmap, 0))
-                .addOnSuccessListener { items ->
-                    if (!dialog.isShowing) return@addOnSuccessListener
-                    val w = frame.bitmap.width.toFloat()
-                    val h = frame.bitmap.height.toFloat()
-                    photo.candidates = items.mapNotNull { o ->
-                        val r = o.boundingBox
-                        UnitBox.drag(r.left / w, r.top / h, r.right / w, r.bottom / h)
-                    }
-                    photo.invalidate()
-                    if (selected == null)
-                        caption.text =
-                            if (photo.candidates.isEmpty())
-                                "Tap a detail to mark it, or drag around the subject."
-                            else "Tap a numbered object, or drag your own box."
-                }
-                .addOnCompleteListener { detector.close() }
+        detection = activity.lifecycleScope.launch {
+            val candidates = try {
+                withTimeoutOrNull(45_000) { findCandidates(frame.bitmap, name) }.orEmpty()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                emptyList()
+            }
+            if (!dialog.isShowing) return@launch
+            photo.candidates = candidates
+            photo.invalidate()
+            if (selected == null) {
+                caption.text = if (candidates.isEmpty()) "Tap a detail or drag around the subject."
+                else "Tap a numbered object or drag your own box."
+            }
         }
+    }
+
+    fun dismiss() {
+        detection?.cancel()
+        dialog.dismiss()
     }
 
     private inner class PhotoSurface : View(activity) {
         var candidates = emptyList<UnitBox>()
         private val brush = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         private var start: Pair<Float, Float>? = null
+        private var tappedCandidate: UnitBox? = null
         private var drag: UnitBox? = null
         private var downX = 0f
         private var downY = 0f
@@ -186,7 +190,10 @@ internal class PhotoPicker(
             val mapping = fit()
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    start = mapping.point(e.x, e.y) ?: return false
+                    val point = mapping.point(e.x, e.y) ?: return false
+                    start = point
+                    tappedCandidate = candidates.filter { it.contains(point.first, point.second) }
+                        .minByOrNull { it.width * it.height }
                     downX = e.x
                     downY = e.y
                     drag = null
@@ -200,10 +207,7 @@ internal class PhotoPicker(
                     val moved = abs(e.x - downX) > slop || abs(e.y - downY) > slop
                     drag = if (moved) UnitBox.drag(a.first, a.second, b.first, b.second) else null
                     if (e.actionMasked == MotionEvent.ACTION_UP) {
-                        val candidate =
-                            candidates
-                                .filter { it.contains(a.first, a.second) }
-                                .minByOrNull { it.width * it.height }
+                        val candidate = tappedCandidate
                         if (!moved || drag != null) {
                             selected =
                                 if (moved) drag else candidate ?: UnitBox.around(a.first, a.second)
@@ -218,6 +222,7 @@ internal class PhotoPicker(
                             use.isEnabled = true
                         }
                         start = null
+                        tappedCandidate = null
                         drag = null
                         performClick()
                     }
@@ -226,6 +231,7 @@ internal class PhotoPicker(
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     start = null
+                    tappedCandidate = null
                     drag = null
                     invalidate()
                     return true

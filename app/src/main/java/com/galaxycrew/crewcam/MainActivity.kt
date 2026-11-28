@@ -109,7 +109,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun action() {
-        if (work?.isActive == true || needsNewReference) return
+        if (work?.isActive == true || picking?.isActive == true || picker != null || needsNewReference) return
         if (!granted(Manifest.permission.CAMERA)) { permissions.launch(arrayOf(Manifest.permission.CAMERA)); return }
         if (room.needsFrame) {
             if (room.camera=="A") observe() else {
@@ -167,26 +167,50 @@ class MainActivity : ComponentActivity() {
         render()
     }
 
+    private fun dismissPicker() {
+        picking?.cancel()
+        picking = null
+        picker?.dismiss()
+        picker = null
+    }
     private fun resetSelection() {
-        picking?.cancel(); picking=null; picker?.dialog?.dismiss(); picker=null; selection=null; needsNewReference=false
+        dismissPicker()
+        selection = null
+        needsNewReference = false
     }
     private fun selectPhoto() {
-        if(work?.isActive==true || picking?.isActive==true || camera.isRecording) return
+        if(work?.isActive==true || picking?.isActive==true || picker!=null || camera.isRecording) return
         if(!granted(Manifest.permission.CAMERA)) { permissions.launch(arrayOf(Manifest.permission.CAMERA)); return }
-        val name=(if(room.camera=="A") ui.subject.text.toString() else room.subject).trim()
+        fun currentSubject() = (if (room.camera == "A") ui.subject.text.toString() else room.subject).trim()
+        val name = currentSubject()
         if(name.isBlank()) { ui.subject.error="Name the subject first."; return }
         picking=lifecycleScope.launch {
             try {
-                val frame=camera.nextFrame()
-                val photo=PhotoPicker(this@MainActivity,frame,name) { reference ->
-                    selection=reference; needsNewReference=false; render()
+                val frame = camera.nextFrame()
+                if (name != currentSubject() || camera.isRecording) {
+                    frame.bitmap.recycle()
+                    return@launch
                 }
-                picker=photo
-                photo.dialog.setOnDismissListener { if(picker===photo) picker=null; render() }
-                photo.show()
+                val photo = PhotoPicker(this@MainActivity, frame, name, inference::photoCandidates) { reference ->
+                    if (name == currentSubject()) {
+                        selection = reference
+                        needsNewReference = false
+                        render()
+                    }
+                }
+                picker = photo
+                photo.show {
+                    if (picker === photo) picker = null
+                    render()
+                }
             } catch(e:CancellationException){ throw e }
             catch(e:Exception){ ui.message.text="The camera could not freeze a frame. Try again." }
-            finally { picking=null; render() }
+            finally {
+                if (picking === coroutineContext[Job]) {
+                    picking = null
+                    render()
+                }
+            }
         }
     }
     private fun choosePhotoSharing() {
@@ -319,5 +343,6 @@ class MainActivity : ComponentActivity() {
         if (granted(Manifest.permission.CAMERA)) ui.preview.post { camera.updateViewport() }
         render()
     }
+    override fun onStop() { dismissPicker(); super.onStop() }
     override fun onDestroy() { resetSelection(); work?.cancel(); if (::room.isInitialized) room.close(); if (::camera.isInitialized) camera.close(); super.onDestroy() }
 }

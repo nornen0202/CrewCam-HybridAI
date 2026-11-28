@@ -4,7 +4,7 @@ Start with a phone supported by the Android Firebase AI Logic on-device SDK. Ins
 
 Use the test-build link in the Devpost judging form to join **CrewCam Hackathon Judges** using an email address you can access. When the Firebase App Distribution invitation arrives, open **Get started** on your Android device with that Google account. Look for **CrewCam Hybrid 0.1-hybrid (1)**. The invitation and release are free. The group link is stored in Devpost’s judge-only field.
 
-The Firebase download is version 0.1. Version 0.2 is available in the source repository and is undergoing field review. Its optional photo selector, checked-photo cards and local-video rehearsal are described below.
+The last verified judging download was version 0.1. The photo selector, checked-photo cards and local-video rehearsal arrived in 0.2. In the 0.3 candidate, **Select in photo** starts an on-device Firebase AI Logic request for numbered boxes. Tap a box to choose the object, or tap or drag a reference yourself as soon as the photo opens. This picker request stays on the phone even when you have allowed cloud fallback for the subsequent framing check.
 
 ## A one-minute sample
 

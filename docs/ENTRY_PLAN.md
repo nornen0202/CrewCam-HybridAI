@@ -1,6 +1,6 @@
 # CrewCam at #BuildHybridAI 2026
 
-**Android entry, on the Windows PC.** The lead validation phone is the Samsung Galaxy S25 Ultra (SM-S938N). The second target is the Galaxy Z Fold8 (SM-F971N). A parent filming a birthday wants to know before the candles are blown out whether one camera has the surroundings and another has the subject. A second recording adds little when both people have made the same framing mistake.
+**Android entry, on the Windows PC.** The planned demonstration uses the Samsung Galaxy S25 Ultra (SM-S938N) and Galaxy Z Fold8 (SM-F971N) as cameras and a Galaxy Tab as the staged subject. Pause the rover scene on its first frame, check both views, follow the assigned cue and verify the new frames. Start both originals before playing the scene on the tablet. Record the actual phone models, transport and any PC production control with the take.
 
 ## Rules and evidence
 
