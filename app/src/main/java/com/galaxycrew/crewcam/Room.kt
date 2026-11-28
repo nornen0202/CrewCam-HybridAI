@@ -53,7 +53,9 @@ internal class Room(private val makeLink: (String,Int,CrewLinkCallbacks) -> Crew
                     if (!ready || singleCheck) { reset(); clearSelection() }
                     if (!ready) sharePhotos = false
                     changed()
-                }, connectedCameras = { online = it; changed() }, message = ::receive, status = { note = it; changed() },
+                }, connectedCameras = { online = it; changed() }, message = ::receive, status = {
+                    if (!it.startsWith("Nearby · link quality")) { note = it; changed() }
+                },
                 authenticate = { endpoint, peer, digits ->
                     pendingAuth = endpoint
                     authenticate(peer, digits) { yes -> if (pendingAuth == endpoint) link?.confirm(endpoint, yes) }

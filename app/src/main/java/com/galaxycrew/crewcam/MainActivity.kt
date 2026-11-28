@@ -15,7 +15,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
-import crewcam.core.CrewTopology
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
@@ -39,7 +38,6 @@ class MainActivity : ComponentActivity() {
     private var picking: Job? = null
     private var details = ""
     private var needsNewReference = false
-    private var displayOrientation = Configuration.ORIENTATION_UNDEFINED
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         val pending = pendingCrew
         pendingCrew = null
@@ -51,7 +49,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        displayOrientation=resources.configuration.orientation
         if (BuildConfig.DEBUG && intent.hasExtra("sample_check")) {
             startActivity(Intent(this, SampleActivity::class.java).putExtra("sample_check", intent.getIntExtra("sample_check", -1)))
             finish(); return
@@ -71,15 +68,16 @@ class MainActivity : ComponentActivity() {
                 .setNegativeButton("Reject") { _, _ -> reply(false) }
                 .setOnCancelListener { reply(false) }.show()
         }
-        camera = PhoneCamera(this, this, ui.preview, { ui.message.text = it; ui.record.text = if (camera.isRecording) "Stop recording" else "Record original" }) { original ->
+        camera = PhoneCamera(this, this, ui.preview, { ui.message.text = it; ui.setRecording(camera.isRecording) }, ::invalidateViewport) { original ->
             if (original != null) { lastOriginal = original.uri; savedFile = original.name; room.saved(original) }
             render()
         }
         ui.team.setOnClickListener { chooseCrew() }
-        ui.rehearsal.setOnClickListener { startActivity(Intent(this,RehearsalActivity::class.java)) }
+        ui.settings.setOnClickListener { ui.showSettings() }
+        ui.rehearsal.setOnClickListener { ui.closeSettings(); startActivity(Intent(this,RehearsalActivity::class.java)) }
         ui.enableCamera.setOnClickListener { permissions.launch(arrayOf(Manifest.permission.CAMERA)) }
         ui.route.setOnClickListener { chooseRoute() }
-        ui.sample.setOnClickListener { startActivity(Intent(this, SampleActivity::class.java)) }
+        ui.sample.setOnClickListener { ui.closeSettings(); startActivity(Intent(this, SampleActivity::class.java)) }
         ui.zoomIn.setOnClickListener { camera.zoom(1.35f) }
         ui.zoomOut.setOnClickListener { camera.zoom(1 / 1.35f) }
         ui.pick.setOnClickListener { selectPhoto() }
@@ -101,6 +99,7 @@ class MainActivity : ComponentActivity() {
             render()
         }
         ui.play.setOnClickListener { lastOriginal?.let { uri ->
+            ui.closeSettings()
             runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
                 .onFailure { ui.message.text = "Open the original in Movies/CrewCam." }
         } }
@@ -230,7 +229,8 @@ class MainActivity : ComponentActivity() {
     private fun render() {
         if (!::room.isInitialized || !::camera.isInitialized) return
         val busy = work?.isActive == true
-        ui.enableCamera.visibility=if(granted(Manifest.permission.CAMERA)) View.GONE else View.VISIBLE
+        val cameraAllowed = granted(Manifest.permission.CAMERA)
+        ui.setCameraAccess(cameraAllowed)
         ui.rehearsal.isEnabled=!busy && !camera.isRecording
         val host = room.camera == "A"
         val name=(if(host) ui.subject.text.toString() else room.subject).trim()
@@ -239,7 +239,7 @@ class MainActivity : ComponentActivity() {
         ui.pick.isEnabled = !busy && !camera.isRecording && (host || room.subject.isNotBlank())
         ui.clear.visibility=if(selection!=null || needsNewReference) View.VISIBLE else View.GONE
         ui.clear.isEnabled=!busy
-        ui.reference.text=if(needsNewReference) "Camera rotated. Reselect in this view, or clear the reference." else
+        ui.reference.text=if(needsNewReference) "Camera view changed. Reselect in this view, or clear the reference." else
             ref?.let { "Photo reference · "+it.method+" · camera "+room.camera } ?: ""
         ui.reference.visibility=if(ref!=null || needsNewReference) View.VISIBLE else View.GONE
         ui.share.visibility=if(room.size>1) View.VISIBLE else View.GONE
@@ -248,18 +248,36 @@ class MainActivity : ComponentActivity() {
         ui.details.visibility=if(room.shots.isNotEmpty()) View.VISIBLE else View.GONE
         ui.stepBack.visibility=if(room.size>1) View.VISIBLE else View.GONE
         ui.stepBack.isEnabled=!busy
-        ui.board.show(room)
+        val showBoard = room.size > 1 || room.shots.isNotEmpty()
+        ui.board.visibility = if (showBoard) View.VISIBLE else View.GONE
+        if (showBoard) ui.board.show(room)
         val choice = room.offer
         val team = room.leader
         val canVerify = team?.let { it.phase == Phase.ASSIGNED && it.done == it.cameras.toSet() } == true
-        ui.frameLabel.text = if (room.size == 1) "SOLO CAMERA" else "CAMERA " + room.camera + "  ·  NEARBY"
+        ui.frameLabel.text = when {
+            room.size == 1 -> "Solo camera"
+            room.connected -> "Camera ${room.camera} · Nearby"
+            else -> "Camera ${room.camera} · Connecting"
+        }
         ui.team.text = if (room.size == 1) "Crew setup" else "Crew · " + room.size
         ui.subject.isEnabled = host && !busy && !camera.isRecording && team?.phase !in setOf(Phase.OBSERVE,Phase.ASSIGNED,Phase.RECHECK)
         if (!host && room.subject.isNotBlank() && ui.subject.text.toString() != room.subject) ui.subject.setText(room.subject)
         ui.route.text = route.title
         ui.route.isEnabled = !busy; ui.sample.isEnabled = !busy && !camera.isRecording
         ui.team.isEnabled = !busy && !camera.isRecording
+        ui.status.text = when {
+            busy -> "Framing check"
+            room.lastVerdict == true -> "Fresh views verified"
+            room.lastVerdict == false -> "Crew needs another check"
+            room.needsFrame -> if (room.freshRequest) "Fresh view requested" else "Framing check requested"
+            choice != null && !room.done -> "Your framing assignment"
+            room.done -> "Ready for fresh check"
+            room.size > 1 && !room.connected -> "Connecting the crew"
+            room.size > 1 -> "Crew connected"
+            else -> "Live camera"
+        }
         ui.message.text = when {
+            !cameraAllowed -> "Enable the camera for a live check, or try a practice scene."
             busy -> "Checking a fresh camera frame…"
             choice != null && !room.done -> "Camera " + room.camera + " · " + when (choice.adjustment) {
                 "TIGHTEN_CURRENT" -> "Move closer or zoom in for a " + choice.framing.lowercase() + " view."
@@ -269,11 +287,13 @@ class MainActivity : ComponentActivity() {
             else -> room.note
         }
         ui.receipt.text = receipt
+        ui.receipt.visibility = if (receipt.isBlank()) View.GONE else View.VISIBLE
         ui.totals.text = listOfNotNull(
             team?.takeIf { it.phase == Phase.ASSIGNED }?.let { "Ready " + it.done.size + "/" + room.size },
             room.originals.takeIf { it.isNotEmpty() }?.let { "Original saved · " + it.sorted().joinToString(", ") },
             savedFile.takeIf { it.isNotBlank() && room.size == 1 }?.let { "Last take · " + it }
         ).joinToString("    ")
+        ui.totals.visibility = if (ui.totals.text.isBlank()) View.GONE else View.VISIBLE
         ui.check.text = when {
             busy -> "Checking…"
             room.needsFrame -> "I see the subject · Check frame"
@@ -293,7 +313,8 @@ class MainActivity : ComponentActivity() {
         ui.decline.visibility = if (!busy && (choice != null && !room.done || activeRound)) View.VISIBLE else View.GONE
         ui.decline.text = if (choice != null && !room.accepted) "Decline" else "Cancel team check"
         ui.play.visibility = if (lastOriginal != null) View.VISIBLE else View.GONE
-        ui.record.text = if (camera.isRecording) "Stop recording" else "Record original"
+        ui.play.isEnabled = !camera.isRecording
+        ui.setRecording(camera.isRecording)
     }
 
     private fun chooseRoute() {
@@ -304,17 +325,8 @@ class MainActivity : ComponentActivity() {
             .setNegativeButton("Cancel", null).show()
     }
     private fun chooseCrew() {
-        AlertDialog.Builder(this).setTitle("Camera crew").setItems(arrayOf("One phone", "Lead a crew", "Join a crew")) { _, choice ->
-            if (choice == 0) { room.configure(1, "A"); return@setItems }
-            val sizes = (2..CrewTopology.MAX_CAMERAS).toList()
-            AlertDialog.Builder(this).setTitle("How many phones?").setItems(sizes.map { "$it phones" }.toTypedArray()) { _, n ->
-                val count = sizes[n]
-                if (choice == 1) connect(count, "A") else {
-                    val roles = CrewTopology.names(count).drop(1)
-                    if (roles.size == 1) connect(count, roles.single())
-                    else AlertDialog.Builder(this).setTitle("Choose a unique camera letter").setItems(roles.toTypedArray()) { _, i -> connect(count, roles[i]) }.show()
-                }
-            }.show()
+        CrewSetupDialog(this, room.size, room.camera) { count, name ->
+            if (count == 1) room.configure(1, "A") else connect(count, name)
         }.show()
     }
     private fun connect(count: Int, name: String) {
@@ -328,21 +340,32 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.NEARBY_WIFI_DEVICES)
     }
     private fun granted(permission: String) = ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+    private fun invalidateViewport() {
+        val hadSelection = selection != null || picker != null || needsNewReference
+        resetSelection()
+        needsNewReference = hadSelection
+        if (work?.isActive == true) {
+            work?.cancel()
+            work = null
+            room.failure("Camera view changed during the check. Check the new view again.")
+        }
+        render()
+    }
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (!::ui.isInitialized) return
-        if (newConfig.orientation!=displayOrientation) {
-            displayOrientation=newConfig.orientation
-            val hadSelection=selection!=null || picker!=null || needsNewReference
-            resetSelection(); needsNewReference=hadSelection
-            if(work?.isActive==true) {
-                work?.cancel();work=null;room.failure("Camera rotated during the check. Check the new view again.")
-            }
-        }
-        ui.arrange()
-        if (granted(Manifest.permission.CAMERA)) ui.preview.post { camera.updateViewport() }
+        ui.root.requestLayout()
+        camera.updateViewport()
+    }
+    override fun onStart() {
+        super.onStart()
+        if (::camera.isInitialized) camera.startTracking()
         render()
     }
-    override fun onStop() { dismissPicker(); super.onStop() }
+    override fun onStop() {
+        dismissPicker()
+        if (::camera.isInitialized) camera.stopTracking()
+        super.onStop()
+    }
     override fun onDestroy() { resetSelection(); work?.cancel(); if (::room.isInitialized) room.close(); if (::camera.isInitialized) camera.close(); super.onDestroy() }
 }

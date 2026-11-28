@@ -1,13 +1,10 @@
 package com.galaxycrew.crewcam
 
 import android.content.Context
-import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
+import android.content.res.Configuration
 import android.view.Gravity
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import crewcam.core.CrewTopology
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -34,42 +31,35 @@ internal fun actionText(action: String?) =
     }
 
 internal class CameraBoard(context: Context) : LinearLayout(context) {
-    private val mint = Color.rgb(156, 230, 194)
-    private val muted = Color.rgb(190, 204, 200)
+    private val style = CaptureStyle(context)
     private val clock = SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
 
     init {
         orientation = VERTICAL
     }
 
-    private fun dp(n: Int) = (n * resources.displayMetrics.density + .5f).toInt()
+    private fun dp(n: Int) = style.dp(n)
 
     private fun label(value: String, size: Int, bold: Boolean = false) =
-        TextView(context).apply {
-            text = value
-            textSize = size.toFloat()
-            setTextColor(if (bold) Color.WHITE else muted)
-            if (bold) setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, dp(2), 0, dp(2))
-        }
+        style.label(value, size, if (bold) style.text else style.muted,
+            if (bold) "sans-serif-medium" else "sans-serif").apply { setPadding(0, dp(2), 0, dp(2)) }
 
     private fun tile() =
         LinearLayout(context).apply {
             orientation = VERTICAL
-            setPadding(dp(10), dp(6), dp(10), dp(8))
-            background =
-                GradientDrawable().apply {
-                    setColor(Color.rgb(36, 53, 57))
-                    cornerRadius = dp(10).toFloat()
-                }
+            setPadding(dp(12), dp(7), dp(12), dp(9))
+            background = style.shape(style.surface, radius = 14, stroke = style.border)
         }
 
     fun show(room: Room, virtual: Boolean = false) {
         removeAllViews()
         val host = room.camera == "A"
         val ids = if (host && room.size > 1) CrewTopology.names(room.size) else listOf(room.camera)
-        addView(label("Checked views", 18, true))
-        for (pair in ids.chunked(2)) {
+        addView(label("Checked views", 16, true))
+        val config = resources.configuration
+        val columns = if (virtual || config.orientation != Configuration.ORIENTATION_LANDSCAPE &&
+            config.screenWidthDp >= 380) 2 else 1
+        for (pair in ids.chunked(columns)) {
             val row = LinearLayout(context)
             for (id in pair) {
                 val shot = room.shots[id]
@@ -106,7 +96,7 @@ internal class CameraBoard(context: Context) : LinearLayout(context) {
                             )
                             .apply {
                                 gravity = Gravity.CENTER
-                                minHeight = dp(68)
+                                minHeight = dp(42)
                             }
                     )
                 if (shot != null) {
@@ -136,7 +126,8 @@ internal class CameraBoard(context: Context) : LinearLayout(context) {
             addView(row)
         }
         if (room.size == 1) return
-        addView(label(if (host) "Crew roles" else "Your camera role", 18, true))
+        addView(label(if (host) "Crew roles" else "Your camera role", 16, true),
+            LayoutParams(-1, -2).apply { topMargin = dp(8) })
         for (id in ids) {
             val team = room.leader
             val choice =
@@ -181,7 +172,7 @@ internal class CameraBoard(context: Context) : LinearLayout(context) {
                         "Check a fresh view"
                     else -> actionText(choice?.adjustment)
                 }
-            card.addView(label(instruction, 15).apply { setTextColor(mint) })
+            card.addView(label(instruction, 15).apply { setTextColor(style.accent) })
             card.addView(label(state.text(!virtual), 13))
             addView(card, LayoutParams(-1, -2).apply { setMargins(dp(2), dp(2), dp(2), dp(3)) })
         }

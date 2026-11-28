@@ -4,9 +4,14 @@ import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Matrix
+import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
+import android.view.OrientationEventListener
+import android.view.Surface
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -30,8 +35,29 @@ internal data class Original(val run: String, val name: String, val uri: Uri,
 
 internal class PhoneCamera(private val context: Context, private val owner: LifecycleOwner,
                           val preview: PreviewView, private val note: (String) -> Unit,
+                          private val viewportChanged: () -> Unit,
                           private val finished: (Original?) -> Unit) {
+    private data class Viewport(val width: Int, val height: Int, val display: Int, val rotation: Int)
     private val main = ContextCompat.getMainExecutor(context)
+    private val displayManager = context.getSystemService(DisplayManager::class.java)
+    private val viewportRefresh = Runnable(::refreshViewport)
+    private var requestedViewport: Viewport? = null
+    private var activeViewport: Viewport? = null
+    private var captureRequested = false
+    private var tracking = false
+    private var gravityRotation: Int? = null
+    private val orientation = object : OrientationEventListener(context) {
+        override fun onOrientationChanged(degrees: Int) {
+            gravityRotation = CameraRotation.fromGravity(degrees)
+        }
+    }
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayChanged(displayId: Int) {
+            if (preview.display?.displayId == displayId) updateViewport()
+        }
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
+    }
     private var camera: Camera? = null
     private var bound = emptyList<UseCase>()
     private var refreshAfterRecording = false
@@ -48,6 +74,9 @@ internal class PhoneCamera(private val context: Context, private val owner: Life
     init {
         preview.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         preview.scaleType = PreviewView.ScaleType.FILL_CENTER
+        preview.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) updateViewport()
+        }
     }
 
     private fun onImage(image: ImageProxy) {
@@ -55,6 +84,7 @@ internal class PhoneCamera(private val context: Context, private val owner: Life
             val timestamp = image.imageInfo.timestamp
             lastSensor = maxOf(lastSensor, timestamp)
             val waiter = pending ?: return
+            if (activeViewport != currentViewport()) return
             if (timestamp <= barrier || ++skip < 3) return
             val raw = image.toBitmap()
             val rect = image.cropRect
@@ -75,25 +105,68 @@ internal class PhoneCamera(private val context: Context, private val owner: Life
         }
     }
 
+    fun startTracking() {
+        if (tracking) return
+        tracking = true
+        displayManager?.registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
+        if (orientation.canDetectOrientation()) orientation.enable()
+        updateViewport()
+    }
+
+    fun stopTracking() {
+        if (!tracking) return
+        tracking = false
+        orientation.disable()
+        gravityRotation = null
+        displayManager?.unregisterDisplayListener(displayListener)
+        preview.removeCallbacks(viewportRefresh)
+    }
+
     fun bind() {
+        captureRequested = true
+        preview.doOnLayout { updateViewport() }
+    }
+
+    fun updateViewport() {
+        if (!captureRequested || !tracking) return
+        preview.removeCallbacks(viewportRefresh)
+        preview.post(viewportRefresh)
+    }
+
+    private fun currentViewport(): Viewport? {
+        val display = preview.display ?: return null
+        if (preview.width == 0 || preview.height == 0) return null
+        return Viewport(preview.width, preview.height, display.displayId, display.rotation)
+    }
+
+    private fun refreshViewport() {
+        val target = currentViewport() ?: return
+        if (target == requestedViewport) return
+        if (isRecording) { refreshAfterRecording = true; return }
+        val viewport = preview.viewPort ?: return
+        if (requestedViewport != null) viewportChanged()
+        requestedViewport = target
+        activeViewport = null
         val generation = ++bindingGeneration
-        preview.doOnLayout {
-            val future = ProcessCameraProvider.getInstance(context)
-            future.addListener({
+        val future = ProcessCameraProvider.getInstance(context)
+        future.addListener({
                 try {
                     val provider = future.get()
                     if (owner.lifecycle.currentState == androidx.lifecycle.Lifecycle.State.DESTROYED || generation != bindingGeneration) return@addListener
-                    val display = preview.display ?: return@addListener
-                    val viewport = preview.viewPort ?: return@addListener
+                    if (target != currentViewport()) {
+                        requestedViewport = null
+                        updateViewport()
+                        return@addListener
+                    }
                     val zoom = camera?.cameraInfo?.zoomState?.value?.zoomRatio
                     if (bound.isNotEmpty()) { provider.unbind(*bound.toTypedArray()); camera = null; video = null; bound = emptyList() }
-                    val live = Preview.Builder().setTargetRotation(display.rotation).build()
+                    val live = Preview.Builder().setTargetRotation(target.rotation).build()
                     live.setSurfaceProvider(preview.surfaceProvider)
                     val recorder = Recorder.Builder().setQualitySelector(QualitySelector.fromOrderedList(
                         listOf(Quality.HD, Quality.FHD), FallbackStrategy.lowerQualityOrHigherThan(Quality.HD))).build()
                     val capture = VideoCapture.withOutput(recorder)
-                    capture.targetRotation = display.rotation
-                    val analyzer = ImageAnalysis.Builder().setTargetRotation(display.rotation)
+                    capture.targetRotation = target.rotation
+                    val analyzer = ImageAnalysis.Builder().setTargetRotation(target.rotation)
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
                     analyzer.setAnalyzer(main, ::onImage)
                     val group = UseCaseGroup.Builder().setViewPort(viewport).addUseCase(live).addUseCase(capture).addUseCase(analyzer)
@@ -101,18 +174,16 @@ internal class PhoneCamera(private val context: Context, private val owner: Life
                     if (zoom != null) camera?.cameraControl?.setZoomRatio(zoom)
                     bound = listOf(live, capture, analyzer)
                     video = capture
-                } catch (e: Exception) { note("Camera could not start · " + e.javaClass.simpleName) }
-            }, main)
-        }
-    }
-
-    fun updateViewport() {
-        if (isRecording) { refreshAfterRecording = true; return }
-        bind()
+                    activeViewport = target
+                } catch (e: Exception) {
+                    requestedViewport = null
+                    note("Camera could not start · " + e.javaClass.simpleName)
+                }
+        }, main)
     }
 
     suspend fun nextFrame(): Frame {
-        check(camera != null && pending == null) { "Camera is not ready" }
+        check(camera != null && activeViewport != null && activeViewport == currentViewport() && pending == null) { "Camera is not ready" }
         val waiter = CompletableDeferred<Frame>()
         pending = waiter
         barrier = lastSensor
@@ -129,6 +200,9 @@ internal class PhoneCamera(private val context: Context, private val owner: Life
     fun record(run: String, role: String) {
         recording?.let { it.stop(); return }
         val capture = video ?: return note("Wait for the camera preview.")
+        if (activeViewport != currentViewport()) return note("Wait for the camera preview.")
+        val display = preview.display?.rotation ?: Surface.ROTATION_0
+        capture.targetRotation = CameraRotation.recordingTarget(display, gravityRotation)
         val name = "CrewCam-" + run.take(8) + "-" + role + "-" + System.currentTimeMillis() + ".mp4"
         var legacy: File? = null
         val prepare = if (Build.VERSION.SDK_INT >= 29) {
@@ -158,10 +232,17 @@ internal class PhoneCamera(private val context: Context, private val owner: Life
                     val duration = event.recordingStats.recordedDurationNanos / 1_000_000
                     if (bytes > 0 && duration > 0) finished(Original(run, name, uri, duration, bytes))
                     else { note("Recording did not finalize. Start a new take."); finished(null) }
-                    if (refreshAfterRecording) { refreshAfterRecording = false; bind() }
+                    if (refreshAfterRecording) { refreshAfterRecording = false; updateViewport() }
                 }
             }
         }
     }
-    fun close() { bindingGeneration++; refreshAfterRecording = false; recording?.stop(); pending?.cancel(); pending = null }
+    fun close() {
+        stopTracking()
+        bindingGeneration++
+        refreshAfterRecording = false
+        recording?.stop()
+        pending?.cancel()
+        pending = null
+    }
 }
