@@ -1,10 +1,14 @@
 # CrewCam
 
-Two people can both film the birthday cake and miss the room around it. CrewCam checks their framing before the candles are lit. Each phone looks at its own current view, and the lead camera suggests which operator can give the group a different shot. The crew accepts the plan, adjusts and checks fresh camera frames before recording the moment.
+When a graduate lifts her diploma, two relatives can both zoom in and miss the family applauding beside her. CrewCam checks each phone's view before the moment happens. It tells the operators who can hold a wider shot and who can move closer. After they adjust, each phone checks a new frame. Each operator keeps their own original recording.
 
 ## Try it on Android
 
-The last verified download through the Devpost invitation was **0.1-hybrid (1)**. On a Galaxy S25 Ultra, that release passed Play Integrity following a fresh install, ran Gemini Nano 4, used the cloud and demonstrated automatic fallback. A tester downloaded the identical signed APK through the judging invitation. The phone's operator also recorded and played a new original. [0.1 measurements](docs/validation/2026-11-19/README.md) · [Judge instructions](docs/JUDGE_GUIDE.md)
+**Version 0.5 is available to the Firebase judging group.** We downloaded build 7 on a Galaxy S25 Ultra through the tester email and verified its SHA-256 against the signed APK. The new camera layout keeps the framing action and record button visible. Open **Settings** for the one-phone rehearsal, saved original and sample checks. Use **Crew setup** to select a solo phone, a lead or a member. [0.5 build and field record](docs/validation/2026-11-29/final-candidate.md) · [Judge instructions](docs/JUDGE_GUIDE.md)
+
+<details><summary>Earlier builds and distribution evidence</summary>
+
+The first verified download through the Devpost invitation was **0.1-hybrid (1)**. On a Galaxy S25 Ultra, that release passed Play Integrity following a fresh install, ran Gemini Nano 4, used the cloud and demonstrated automatic fallback. A tester downloaded the identical signed APK through the judging invitation. The phone's operator also recorded and played a new original. [0.1 measurements](docs/validation/2026-11-19/README.md) · [Judge instructions](docs/JUDGE_GUIDE.md)
 
 **Version 0.2** adds photo selection and a one-phone rehearsal. In a controlled trial on the S25 Ultra, keeping two virtual views wide prompted a retry. Tightening virtual B produced a verified wide and medium pair on the later frame. [Measured 0.2 results](docs/validation/2026-11-19/crew-ui.md) · [Rehearsal and reproduction](docs/REHEARSAL.md)
 
@@ -13,6 +17,8 @@ The last verified download through the Devpost invitation was **0.1-hybrid (1)**
 **Version 0.4** uses Firebase's structured-output API for on-device framing. The Fold8 correctly classified three orange-ball checks and a live camera view of the staged rover on the phone. In 0.3 this phone had required an authorized cloud retry for the rover. [Same-device comparison](docs/validation/2026-11-29/README.md)
 
 **Version 0.4.2** accepts a single complete observation returned inside an array by the S25 Ultra's on-device text fallback. Both that phone and the Fold8 located the test ball and returned local readings while viewing the same staged graduation scene. In the paired check the Fold8 reported a close shot and the S25 Ultra reported the subject near the edge. CrewCam asked for a framing adjustment before assigning roles. [Paired graduation results](docs/validation/2026-11-29/README.md#paired-on-device-check-on-042)
+
+</details>
 
 1. Open **CrewCam Hybrid**. **Try the rehearsal** uses a local video and two virtual crops. **Sample checks** draws an orange ball on the phone. Both start without camera or Nearby permission. For a real scene tap **Enable camera**. [Rehearsal steps](docs/REHEARSAL.md)
 2. Name a subject. **Select in photo** freezes the current camera view. Tap a detected candidate or drag around a distinctive detail, then **Use selection**. **Check my frame** matches that reference in a later full frame on this phone. The model locates the whole subject in that frame. Its box must agree with the matched point. An ambiguous reference, changed orientation or conflicting box prompts another selection. **Clear selection** returns to a name-only check.

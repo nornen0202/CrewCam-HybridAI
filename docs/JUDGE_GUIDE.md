@@ -1,10 +1,14 @@
 # Try CrewCam
 
+**Open the test-build link in the Devpost judging form and look for `CrewCam Hybrid 0.5-hybrid (7)`.** Join the CrewCam Hackathon Judges group with a Google account you can access on Android. Open the Firebase email for version 0.5 on that device and select **Download the latest build**. The signed APK's SHA-256 is `405a45b6b96907d6c610b78e6971971ac99cc6d7ca40431e140ab7d26e463300`. The November 19 fresh-install checks below apply to the earlier 0.1 release. [Build record for 0.5](validation/2026-11-29/final-candidate.md)
+
+On **0.5**, start with **Try the rehearsal** on the initial camera-permission screen, or **Settings → Try the rehearsal** once the camera is enabled. A single supported phone can follow the framing and recheck workflow on a local movie. **Settings → Sample checks** runs the generated orange-ball comparison. For a real two-phone take, use **Crew setup** on both devices. Choose **Lead a crew** and **Join a crew**, select two phones, then pair. Keep the subject and side controls in view while the primary button advances through the round. The round record button saves a silent original on that phone. Open **Settings → Play last original** to view it.
+
+## First distributed build
+
 Start with a phone supported by the Android Firebase AI Logic on-device SDK. Install the signed CrewCam build from the testing link supplied to judges. The release uses Play Integrity and was verified on a fresh S25 Ultra installation. The APK SHA-256 is `894103dee59343f92f7942e97e60829692ffab8903e544d30726b1a9ceb24579`. Source builders using the debug provider must privately register their own installation token. [Hardware and actual measurements](validation/2026-11-19/README.md) · [Supported devices](https://developers.google.com/ml-kit/genai) · [Firebase App Check](https://firebase.google.com/docs/app-check/android/play-integrity-provider)
 
-Use the test-build link in the Devpost judging form to join **CrewCam Hackathon Judges** using an email address you can access. When the Firebase App Distribution invitation arrives, open **Get started** on your Android device with that Google account. Look for **CrewCam Hybrid 0.1-hybrid (1)**. The invitation and release are free. The group link is stored in Devpost’s judge-only field.
-
-The last verified judging download was version 0.1. The photo selector, checked-photo cards and local-video rehearsal arrived in 0.2. In the 0.3 candidate, **Select in photo** starts an on-device Firebase AI Logic request for numbered boxes. Tap a box to choose the object, or tap or drag a reference yourself as soon as the photo opens. This picker request stays on the phone even when you have allowed cloud fallback for the subsequent framing check.
+The first judging download was version 0.1. Photo selection, checked-photo cards and local-video rehearsal arrived in 0.2. Starting in 0.3, **Select in photo** requests numbered boxes through Firebase AI Logic on the phone. You can also tap or drag a reference immediately. The picker stays on device even when you allow cloud fallback for a subsequent framing check.
 
 ## A one-minute sample
 
