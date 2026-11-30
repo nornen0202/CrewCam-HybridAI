@@ -62,6 +62,12 @@ internal data class VirtualCrop(val x: Float = 0f, val y: Float = 0f, val fracti
         )
     }
 
+    /** Whether a chosen detail, in source coordinates, stays well inside this crop as the subject moves. */
+    fun holds(detail: UnitBox): Boolean {
+        val inner = DETAIL_MARGIN..1f - DETAIL_MARGIN
+        return (detail.x - x) / fraction in inner && (detail.y - y) / fraction in inner
+    }
+
     fun scaledAround(cx: Float, cy: Float, zoom: Float): VirtualCrop {
         val size = (fraction / zoom).coerceIn(.12f, 1f)
         return VirtualCrop(
@@ -74,6 +80,7 @@ internal data class VirtualCrop(val x: Float = 0f, val y: Float = 0f, val fracti
 
 private const val CLOSE_SUBJECT_RATIO = 1.35f
 private const val CLOSE_HEADROOM = .08f
+private const val DETAIL_MARGIN = .15f
 
 internal data class MovieFrame(val image: Bitmap, val ptsUs: Long, val index: Int) {
     val id
@@ -139,7 +146,7 @@ private constructor(
         fun freshUsFor(digest: String) =
             if (digest == BuiltIn.FIRST_FINISH.digest) FIRST_FINISH_FRESH_US else DEFAULT_FRESH_US
 
-        fun open(context: Context, uri: Uri? = null, builtIn: BuiltIn = BuiltIn.BIRTHDAY): RehearsalSource? {
+        fun open(context: Context, uri: Uri? = null, builtIn: BuiltIn = BuiltIn.FIRST_FINISH): RehearsalSource? {
             val input =
                 if (uri == null)
                     try {

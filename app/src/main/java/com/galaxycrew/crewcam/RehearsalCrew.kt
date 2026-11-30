@@ -40,6 +40,7 @@ internal class RehearsalCrew(
 
     private var started = false
     private var useReference: AppearanceReference? = null
+    private var startingDetail: UnitBox? = null
     val run
         get() = lead.run
 
@@ -112,6 +113,7 @@ internal class RehearsalCrew(
                         ?: throw ReferenceLost()
                 LocatedReference(ref, result)
             }
+            if (!fresh) startingDetail = aim?.match?.region
             for ((id, room) in listOf("A" to lead, "B" to partner)) {
                 progress(
                     if (route == Route.PRIVATE) "Checking virtual " + id + " on this phone…"
@@ -251,6 +253,8 @@ internal class RehearsalCrew(
         val zoom = (target / maxOf(box.width, box.height)).coerceIn(.5f, 6f)
         val next =
             (if (goal == "CLOSE") current.closeOnUpright(box) else null)
+                // A selected detail in the part that would be cut off keeps the centered crop.
+                ?.takeIf { crop -> startingDetail?.let(crop::holds) ?: true }
                 ?: current.scaledAround(box.x, box.y, zoom)
         val projected =
             next.project(

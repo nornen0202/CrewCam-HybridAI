@@ -3,6 +3,7 @@ package com.galaxycrew.crewcam
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class VirtualCropTest {
@@ -59,5 +60,31 @@ class VirtualCropTest {
         val bottom = requireNotNull(VirtualCrop().closeOnUpright(UnitBox(.8f, .5f, .98f, 1f)))
         assertTrue(bottom.x + bottom.fraction <= 1.001f && bottom.y + bottom.fraction <= 1.001f)
         assertNull(VirtualCrop().closeOnUpright(UnitBox(.2f, .4f, .8f, .6f)))
+    }
+
+    @Test
+    fun closeCropHoldsAnUpperBodyDetailButNotOneOnTheLegs() {
+        val crop = requireNotNull(VirtualCrop().closeOnUpright(UnitBox(.63f, .12f, .77f, .86f)))
+        assertTrue(crop.holds(UnitBox.around(.70f, .35f)))
+        assertFalse(crop.holds(UnitBox.around(.70f, .69f)))
+        assertFalse(crop.holds(UnitBox(.66f, .74f, .74f, .86f)))
+    }
+
+    @Test
+    fun closeCropOfTheRunnerMeasuresAsClose() {
+        val runner = UnitBox(.63f, .12f, .77f, .86f)
+        val seen = requireNotNull(VirtualCrop().closeOnUpright(runner)?.project(runner))
+        val box = listOf(seen.top, seen.left, seen.bottom, seen.right).map { (it * 1000).toInt() }
+        val measured = FrameGroundingContract.measure(FramingResponse("runner in a race", true, true, box, false))
+        assertEquals("CLOSE", measured.framing)
+    }
+
+    @Test
+    fun raceSceneUsesEarlierFramesThanOtherClips() {
+        val race = RehearsalSource.BuiltIn.FIRST_FINISH.digest
+        assertEquals(250_000L, RehearsalSource.initialUsFor(race))
+        assertEquals(750_000L, RehearsalSource.freshUsFor(race))
+        assertEquals(500_000L, RehearsalSource.initialUsFor(RehearsalSource.FLOW_SHA))
+        assertEquals(1_500_000L, RehearsalSource.freshUsFor(RehearsalSource.FLOW_SHA))
     }
 }
