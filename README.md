@@ -2,9 +2,13 @@
 
 When a graduate lifts her diploma, two relatives can both zoom in and miss the family applauding beside her. CrewCam checks each phone's view before the moment happens. It tells the operators who can hold a wider shot and who can move closer. After they adjust, each phone checks a new frame. Each operator keeps their own original recording.
 
+**Why it matters:** phones filming the same moment end up with complementary shots, one wide and one closer, instead of two copies of the same angle. Gemini Nano 4 runs the framing check on each phone through Firebase AI Logic, and a phone uses the cloud only when its own operator allows it.
+
+[한국어 문서](docs/ko/README.md)
+
 ## Try it on Android
 
-**Version 0.5 is available to the Firebase judging group.** We downloaded build 7 on a Galaxy S25 Ultra through the tester email and verified its SHA-256 against the signed APK. The new camera layout keeps the framing action and record button visible. Open **Settings** for the one-phone rehearsal, saved original and sample checks. Use **Crew setup** to select a solo phone, a lead or a member. [0.5 build and field record](docs/validation/2026-11-29/final-candidate.md) · [Judge instructions](docs/JUDGE_GUIDE.md)
+**Version 0.5 is available to the Firebase judging group.** I downloaded build 7 on a Galaxy S25 Ultra through the tester email and verified its SHA-256 against the signed APK. The new camera layout keeps the framing action and record button visible. Open **Settings** for the one-phone rehearsal, saved original and sample checks. Use **Crew setup** to select a solo phone, a lead or a member. [0.5 build and field record](docs/validation/2026-11-29/final-candidate.md) · [Judge instructions](docs/JUDGE_GUIDE.md)
 
 <details><summary>Earlier builds and distribution evidence</summary>
 
@@ -20,7 +24,7 @@ The first verified download through the Devpost invitation was **0.1-hybrid (1)*
 
 </details>
 
-1. Open **CrewCam Hybrid**. **Try the rehearsal** uses a local video and two virtual crops. **Sample checks** draws an orange ball on the phone. Both start without camera or Nearby permission. For a real scene tap **Enable camera**. [Rehearsal steps](docs/REHEARSAL.md)
+1. Open **CrewCam Hybrid**. **Try the rehearsal** uses a local video and two virtual crops. **Settings → Sample checks** draws an orange ball on the phone. Both start without camera or Nearby permission. On a phone without a local model, use the cloud and local-first samples or allow cloud fallback. [Which phone you need](docs/JUDGE_GUIDE.md#which-phone-you-need) For a real scene tap **Enable camera**. [Rehearsal steps](docs/REHEARSAL.md)
 2. Name a subject. **Select in photo** freezes the current camera view. Tap a detected candidate or drag around a distinctive detail, then **Use selection**. **Check my frame** matches that reference in a later full frame on this phone. The model locates the whole subject in that frame. Its box must agree with the matched point. An ambiguous reference, changed orientation or conflicting box prompts another selection. **Clear selection** returns to a name-only check.
 3. For a crew, the leader opens **Crew setup → Lead a crew**. Each other phone chooses **Join a crew** and the same total count. Confirm the matching Nearby digits on both sides. Each camera has its own cloud preference and sees the subject before it shares its observation.
 4. The leader names the subject and selects **Check team framing**. Each member confirms the subject and checks their frame. Accept or decline the suggestion on each phone, adjust the shot, then select **My shot is ready**. On the leader use **Verify fresh views**. Each other phone confirms its new view. A pass requires the fresh observations to match distinct assigned angles.
