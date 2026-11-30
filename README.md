@@ -2,6 +2,8 @@
 
 **Two phones. One moment. Two useful shots.** CrewCam checks each phone's camera view before the moment happens, so people filming together don't come home with the same shot.
 
+**[Watch the demo video (1:41)](https://www.youtube.com/watch?v=qBPc_sNV5SY)** · [Download the Android APK](https://github.com/nornen0202/CrewCam-HybridAI/releases/tag/v1.0.2)
+
 ![Frames from two phone recordings: camera A is close on the runner, and camera B includes the runner and the clapping supporter](docs/images/two-phone-originals.jpg)
 
 _Frames from the two phones' originals after CrewCam 1.0.2 asked B to widen and verified both new views on device. The phones filmed a generated scene on a monitor. The images are cropped to remove the monitor's edges, and the recordings were not synchronized._
