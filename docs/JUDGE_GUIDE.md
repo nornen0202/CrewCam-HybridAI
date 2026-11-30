@@ -1,30 +1,38 @@
 # Try CrewCam on Android
 
-Open the test-build link in the Devpost judging form. Join the **CrewCam Hackathon Judges** group with a Google account you can access on Android. Open the Firebase release email on that device and use **Download the latest build**. The package name is `com.galaxycrew.crewcam.hybrid`.
+## Install
 
-The owner's signed **1.0-hybrid (8)** review APK has SHA-256 `3b3fd1bd930fd23713b3460bc31141370fcb485d2f51c9823f12370a2d0ec512`. The Firebase invitation still offers **0.5-hybrid (7)** pending approval of the new release. First Finish and the two camera layouts described here are in build 8.
+Open the test-build link in the Devpost form. Join the **CrewCam Hackathon Judges** group with a Google account you can use on your Android device. Open the Firebase release email on that device and install **CrewCam Hybrid 1.0.1-hybrid (9)**. It is free. The package is `com.galaxycrew.crewcam.hybrid`, and the signed APK's SHA-256 is `312ebf37035e8cf46b84987caec819b1c20523047b0ef585737fa4b3852e56ef`.
 
-## See the two shots on one device
+## Which device you need
 
-In **1.0-hybrid (8)** open **Settings → First Finish framing study**, or use **Try the rehearsal → First Finish framing study** from the permission screen. Press **Play both views**. Watch the runner raise her fist in one view while the supporter claps in the other. Both are authored crops of the same generated film, played at the same clock time. This study needs no camera permission, second device or model download.
+- **With a supported Gemini Nano model:** checks can run on the device. Availability depends on the device, its software and the installed model. [Supported devices](https://developers.google.com/ml-kit/genai)
+- **Without Gemini Nano:** run the rehearsal and live checks with **Allow cloud fallback**. This needs an internet connection. The rehearsal worked this way on a Galaxy Tab S7+. Numbered suggestions in a frozen photo always need a local model, but you can tap or drag to select instead.
 
-If **Check starting views** in the AI rehearsal reports that the local model is unavailable, return to **Settings → First Finish framing study → Play both views**. On our Galaxy Tab S7+ this played the entire scene and let us replay it.
+## Start with one phone (about 2 minutes)
 
-Use an Android phone that supports the on-device GenAI SDK. On-device availability depends on its installed model. **On this phone** is the default. For a staged subject, an operator can tap the route control and choose **Allow cloud fallback**. Check the source under the result to see where analysis ran. [Supported devices](https://developers.google.com/ml-kit/genai)
+1. Open **Try the rehearsal**. It doesn't need camera access.
+2. If your device doesn't have Gemini Nano, tap **Analysis: On this phone** and choose **Allow cloud fallback**. Google may then process the reduced frames, the subject name and the matched point if you selected a subject in the still.
+3. Keep "the runner in the teal top" and tap **Check starting views**. Each result says **ON DEVICE** or **IN CLOUD**.
+4. If CrewCam suggests a close view, tap **Apply suggested framing**, then **Check new frames**. If the new views match, you will see **Verified**.
+5. Tap **Play both virtual views** to compare them. Then tap **Reset for another take** and try **Keep current views**. If both views stay the same size, CrewCam asks for another check.
+
+This is one device with two virtual views of a generated clip. Model answers can vary, so CrewCam may ask for another check. [How the rehearsal works](REHEARSAL.md)
+
+**Settings → First Finish framing study** is a separate example. Its two views were framed by hand and do not use AI.
 
 ## Film with two phones
 
-1. Allow camera access on both phones. Open crew setup from the camera identity control. On A choose **Lead a crew → 2 phones → Open crew**. On B choose **Join a crew → 2 phones → Find crew**. Allow Nearby permissions and confirm the matching digits.
-2. Aim both cameras at the same subject. Name it on A and tap **Check team framing**. On B tap **I see the subject · Check frame** and confirm the subject. Each phone checks its own view. If the app asks for a wider view or reports that it could not locate the subject, adjust the framing and start another check.
-3. If the app assigns shots, tap **Accept framing** on each phone, adjust as directed and tap **My shot is ready**. On A tap **Verify fresh views** and confirm the follow-up on B. The app reports whether the fresh views meet the assigned framing.
-4. Use **Record original** and **Stop recording** on each phone. Open **Settings → Play last original** to view the silent MP4 saved by that phone. Each recording uses its camera’s own clock.
+1. Allow camera access. Open **Crew setup** from the camera name. On A choose **Lead a crew → 2 phones → Open crew**. On B choose **Join a crew → 2 phones → Find crew**. Allow Nearby permissions and confirm that the codes match.
+2. Aim both phones at the same subject. Zoom in on both first so CrewCam has room to ask one to widen. On A open **Direction sheet**, enter the subject and tap **Check team framing**. On B tap **I see the subject · Check frame** and confirm.
+3. If CrewCam assigns views, tap **Accept cue** on both phones. Adjust as asked, then tap **My shot is ready** on both. Choosing a wider view does not make the AI look for another person. The operator decides what else to include.
+4. On A tap **Verify fresh views**, then confirm the new view on B. **Fresh views verified** means both views matched at the time of the check.
+5. Tap **Record original** on each phone, then **Stop recording**. **Settings → Play last original** opens that phone's silent MP4. The recordings do not start together.
 
-If the pair disconnects, open **Crew setup** again and start a new round after pairing. A member can enable **Crew photo on** to share a reduced image of its current check with the lead. Nearby photo sharing and cloud fallback have separate controls.
+Each phone starts with **On this phone**. To change only that phone, use **Settings → On this phone → Allow cloud fallback**. Google may then process its reduced full frame, the subject name and the selected point. Nearby shares each framing result, its source and its time with the lead. A member can also turn on **Crew photo on** to share a small check photo. It is off by default.
 
-## Try one phone
+## Check a live subject with one phone
 
-For a solo live shot, allow the camera, name a subject and tap **Check my frame**. To set a reference, **Select in photo** freezes the view. Tap a candidate or drag around a detail, then choose **Use selection**. The next check looks for the reference in a new full frame.
+Allow camera access, enter a subject in **Direction sheet** and tap **Check my frame**. You can also use **Select in photo** to tap or drag around a detail in a frozen image.
 
-**Try the rehearsal** is available from the initial permission screen or **Settings**. It uses two virtual crops of a local movie on one phone to practise applying and rechecking a framing suggestion.
-
-[First Finish recordings and the separate race-bib checks on 0.5](../README.md#what-we-tested-on-05) · [Source build instructions](../README.md#build-and-configure)
+If a check fails, keep the whole subject clear and away from the edges, unless you want a close view. Then try again. If the phones disconnect, pair them again and start a new check. [Test records](validation/README.md) · [Build from source](../README.md#build-and-configure)

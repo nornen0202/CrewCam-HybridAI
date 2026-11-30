@@ -1,23 +1,57 @@
-# CrewCam / First Finish
+# CrewCam
 
-At a finish line, the runner looks up just as a friend starts clapping. Two people can film the race and still come home with the same shot. CrewCam gives the camera operators a chance to change that while the moment is still ahead of them.
+## The problem
+
+Two friends film the same finish line. Both zoom in on the runner, and both miss the friend clapping beside her. They find out only after the moment is gone.
+
+**Value:** CrewCam helps people filming together choose different views before the moment happens. One can stay close while another keeps the scene around them. Each operator keeps their own original.
 
 ## What it does
 
-In a live crew, the operators pick a shared subject. They can type its name, tap an on-device candidate box, or drag around a detail in a frozen frame. Each phone checks its own camera frame with Firebase AI Logic. The phones share their observations over Nearby Connections, and CrewCam uses the size of the subject and the frame edges to suggest which camera should hold or change its framing. Each operator can respond to the suggestion and ask the crew to check fresh frames. Each camera records its own original.
+1. Two Android phones pair over Nearby Connections.
+2. The lead names one subject, such as "the runner in the teal top".
+3. Each phone checks its own camera frame and measures how large the subject appears.
+4. CrewCam compares the views and suggests who can hold or change their shot. If it can't assign different views, it asks the crew to adjust and check again.
+5. The operators accept, adjust and mark their shots ready. CrewCam then checks new frames. Accepting a suggestion is not enough to pass.
+6. Each phone can record its own original.
 
-The camera view keeps the subject, zoom and record control together. Opening the direction sheet reveals the instructions and crew controls beside the preview in landscape or below it in portrait. Each phone starts with local analysis and its operator can allow cloud fallback. The app shows which route actually ran.
+The one-phone rehearsal uses the same Firebase checks and crew rules on two virtual views of a generated race scene.
 
-## Try First Finish
+## How it uses Firebase AI Logic hybrid inference
 
-First Finish is a shot study you can play on one Android device. One view follows the runner’s face and race bib. The other stays with the supporter’s expression and clapping hands. The app plays two authored crops of one generated movie at the same source time. You can see the difference without setting up two phones.
+A crew is whatever phones your friends brought. Some have Gemini Nano and some don't. Hybrid inference lets CrewCam support both, while each operator controls their own phone.
 
-## What happened on two phones
+- **On the phone by default.** Each phone uses `InferenceMode.ONLY_ON_DEVICE`, so its camera frames are not sent to the cloud.
+- **In the cloud with consent.** If an operator allows fallback, only that phone uses `InferenceMode.PREFER_ON_DEVICE`. The SDK can use `gemini-3.5-flash-lite` when no local model is available.
+- **A visible source.** CrewCam reads `response.inferenceSource` and shows where each successful check ran. It also records the response time and, when available, the model name.
+- **Typed on-device output.** CrewCam first asks for the subject's location with `generateObject` and a Kotlin schema. If an available local model can't return typed output, it uses a checked text reply. It can retry an invalid local reply once, in the cloud only if that operator allowed it.
+- **Model and app checks.** CrewCam uses `checkStatus()` to find an available local model and can start a download if one is offered. Firebase App Check protects the Firebase calls.
 
-In an earlier live test of build 0.5 on a Galaxy S25 Ultra and Galaxy Z Fold8, both cameras reported on-device results for the race bib. CrewCam asked one operator to widen because both views were tight. In a separate check after a zoom change, camera B reported it could not locate the bib. Both checks ended before either operator accepted an assignment.
+Gemini locates the subject. Tested Kotlin rules turn its size into wide, medium or close and choose different views. CrewCam does not identify a second person. The operator decides what to include in a wider shot.
+
+## What I tested
+
+I ran the signed 1.0.1 build on a Galaxy Tab S7+ with no local model. I allowed cloud fallback and used the one-phone rehearsal with the race scene. In both trials where I applied the suggestion, the new frames passed. View A included the runner and supporter, while view B was close on the runner. In one control trial I kept both views, and CrewCam asked for another check. All 12 checks ran in the cloud and took 2.0 to 4.9 seconds. I used one device with two virtual views. [Test records](https://github.com/nornen0202/CrewCam-HybridAI/blob/main/docs/validation/README.md)
+
+I generated the race scene with Google Flow.
 
 ## What I built during the contest
 
-I adapted my earlier CrewCam prototype’s framing rules, angle allocation and Nearby pairing. During the hackathon I built the Android Firebase integration, per-phone cloud consent, inference route reporting, fresh-frame verification and the native camera and rehearsal interfaces.
+I started this Firebase entry on November 17, 2026. It reuses framing thresholds, angle allocation and Nearby pairing from my earlier CrewCam prototype. During the contest I added Firebase AI Logic on each camera, cloud consent for each phone, source records, App Check, photo selection and fresh-frame checks. I also built the Android camera interface and the one-phone rehearsal. [Reused and new work](https://github.com/nornen0202/CrewCam-HybridAI/blob/main/docs/PROVENANCE.md)
 
-[Android judging guide](JUDGE_GUIDE.md) · [Sources and licenses](PROVENANCE.md)
+## Challenges
+
+- **Local models can return different formats.** CrewCam tries typed output first, then checks any text reply. If it can't read the result, it gives no framing cue.
+- **Agreeing to move is not proof of a better shot.** CrewCam waits until every operator is ready, then requires newer frames from every camera.
+
+## What I learned
+
+Finding a subject is only the first step. People also need to know what to change, and the app needs to check the new view.
+
+## What's next
+
+I want to let a crew name a second subject for the wider view and help operators start recording together.
+
+## Try it
+
+Start with **Try the rehearsal** on one Android device. If it doesn't have Gemini Nano, choose **Allow cloud fallback** first. [Installation and judging guide](https://github.com/nornen0202/CrewCam-HybridAI/blob/main/docs/JUDGE_GUIDE.md)

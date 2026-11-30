@@ -1,0 +1,344 @@
+{
+  "apk": {
+    "version": "1.0.1-hybrid (9)",
+    "sha256": "312ebf37035e8cf46b84987caec819b1c20523047b0ef585737fa4b3852e56ef"
+  },
+  "device": "Galaxy Tab S7+ (SM-T975N), no local model available",
+  "operation": "One device, two virtual views of one generated clip. App controls operated over USB.",
+  "date": "2026-11-30",
+  "runs": [
+    {
+      "run": "4604fce7-9a2e-404f-87ff-8419332163ca",
+      "build": "1.0.1-hybrid",
+      "device": "SM-T975N",
+      "input_origin": "generated Flow video",
+      "analysis_route": "HYBRID",
+      "source_sha256": "1682653b666f30846c4612691300484771f2fc6a72414788cfbcee81a9a621b9",
+      "subject": "the runner in the teal top",
+      "transport": "in process",
+      "branch": "apply suggested framing",
+      "result": "verified",
+      "message": "Fresh views match the assigned framing.",
+      "inputs": [
+        {
+          "stage": "initial",
+          "camera": "A",
+          "source_pts_us": 250000,
+          "source_frame_index": 6,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 4857,
+          "input_argb_sha256": "2ab8df34d593052eb3861b06d3661f7cb319e16ffced959585c3481f05f3e1c0",
+          "box_2d": [
+            116,
+            611,
+            856,
+            755
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "initial",
+          "camera": "B",
+          "source_pts_us": 250000,
+          "source_frame_index": 6,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 2336,
+          "input_argb_sha256": "2ab8df34d593052eb3861b06d3661f7cb319e16ffced959585c3481f05f3e1c0",
+          "box_2d": [
+            115,
+            608,
+            856,
+            755
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "fresh",
+          "camera": "A",
+          "source_pts_us": 750000,
+          "source_frame_index": 18,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 3585,
+          "input_argb_sha256": "40a8c22d7b1c993d310e955d1048d10847a2357a9a57205be4b5082c4b567668",
+          "box_2d": [
+            144,
+            618,
+            888,
+            783
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "fresh",
+          "camera": "B",
+          "source_pts_us": 750000,
+          "source_frame_index": 18,
+          "crop_xyxy_px": [
+            521,
+            51,
+            1224,
+            446
+          ],
+          "framing": "CLOSE",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 2462,
+          "input_argb_sha256": "88166aba1154d6e139e7efc69e54c4e3190c7772e9b5cd994332365c45d4a792",
+          "box_2d": [
+            130,
+            386,
+            1000,
+            686
+          ],
+          "frame_edge_cut": true
+        }
+      ]
+    },
+    {
+      "run": "a8426d21-c01e-4575-af87-6d1041a2c4f4",
+      "build": "1.0.1-hybrid",
+      "device": "SM-T975N",
+      "input_origin": "generated Flow video",
+      "analysis_route": "HYBRID",
+      "source_sha256": "1682653b666f30846c4612691300484771f2fc6a72414788cfbcee81a9a621b9",
+      "subject": "the runner in the teal top",
+      "transport": "in process",
+      "branch": "keep original framing",
+      "result": "retry",
+      "message": "The fresh views still miss a requested framing. Check the scene again.",
+      "inputs": [
+        {
+          "stage": "initial",
+          "camera": "A",
+          "source_pts_us": 250000,
+          "source_frame_index": 6,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 2441,
+          "input_argb_sha256": "2ab8df34d593052eb3861b06d3661f7cb319e16ffced959585c3481f05f3e1c0",
+          "box_2d": [
+            117,
+            608,
+            853,
+            755
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "initial",
+          "camera": "B",
+          "source_pts_us": 250000,
+          "source_frame_index": 6,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 2873,
+          "input_argb_sha256": "2ab8df34d593052eb3861b06d3661f7cb319e16ffced959585c3481f05f3e1c0",
+          "box_2d": [
+            116,
+            611,
+            856,
+            755
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "fresh",
+          "camera": "A",
+          "source_pts_us": 750000,
+          "source_frame_index": 18,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 4652,
+          "input_argb_sha256": "40a8c22d7b1c993d310e955d1048d10847a2357a9a57205be4b5082c4b567668",
+          "box_2d": [
+            141,
+            617,
+            888,
+            786
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "fresh",
+          "camera": "B",
+          "source_pts_us": 750000,
+          "source_frame_index": 18,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 2001,
+          "input_argb_sha256": "40a8c22d7b1c993d310e955d1048d10847a2357a9a57205be4b5082c4b567668",
+          "box_2d": [
+            143,
+            617,
+            887,
+            783
+          ],
+          "frame_edge_cut": false
+        }
+      ]
+    },
+    {
+      "run": "e3e72c84-9492-42b6-ae03-b2794e56a33c",
+      "build": "1.0.1-hybrid",
+      "device": "SM-T975N",
+      "input_origin": "generated Flow video",
+      "analysis_route": "HYBRID",
+      "source_sha256": "1682653b666f30846c4612691300484771f2fc6a72414788cfbcee81a9a621b9",
+      "subject": "the runner in the teal top",
+      "transport": "in process",
+      "branch": "apply suggested framing",
+      "result": "verified",
+      "message": "Fresh views match the assigned framing.",
+      "inputs": [
+        {
+          "stage": "initial",
+          "camera": "A",
+          "source_pts_us": 250000,
+          "source_frame_index": 6,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 2561,
+          "input_argb_sha256": "2ab8df34d593052eb3861b06d3661f7cb319e16ffced959585c3481f05f3e1c0",
+          "box_2d": [
+            115,
+            608,
+            860,
+            755
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "initial",
+          "camera": "B",
+          "source_pts_us": 250000,
+          "source_frame_index": 6,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 3839,
+          "input_argb_sha256": "2ab8df34d593052eb3861b06d3661f7cb319e16ffced959585c3481f05f3e1c0",
+          "box_2d": [
+            116,
+            611,
+            856,
+            755
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "fresh",
+          "camera": "A",
+          "source_pts_us": 750000,
+          "source_frame_index": 18,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 2967,
+          "input_argb_sha256": "40a8c22d7b1c993d310e955d1048d10847a2357a9a57205be4b5082c4b567668",
+          "box_2d": [
+            144,
+            617,
+            888,
+            781
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "fresh",
+          "camera": "B",
+          "source_pts_us": 750000,
+          "source_frame_index": 18,
+          "crop_xyxy_px": [
+            523,
+            52,
+            1225,
+            447
+          ],
+          "framing": "CLOSE",
+          "source": "IN_CLOUD",
+          "model": "gemini-3.5-flash-lite",
+          "sdk_ms": 4249,
+          "input_argb_sha256": "4874082337a895c951848365ffb7fe05f0b2d298624ca85bf7468c660b38eaeb",
+          "box_2d": [
+            127,
+            381,
+            1000,
+            686
+          ],
+          "frame_edge_cut": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,21 +1,15 @@
-# Rehearse with one Android phone
+# Rehearse on one phone
 
-**Try the rehearsal** opens from the camera screen and works without camera or Nearby permission. The entry build includes a locally supplied, generated first-birthday scene. A source checkout also accepts an MP4 through Android’s document picker. The supplied scene has SHA-256 `60d091cc8a30f0664fa750264d7e402c80ce98a8c04e51fb5c6b058a90cc93a9`. Builders with access to that clip can place it at `app/src/main/assets/rehearsal/first-birthday.mp4` before building. It is excluded from Git.
+Open **Try the rehearsal** from the first screen, or from **Settings**. It needs neither camera nor Nearby permission. The bundled five-second race scene was generated with Google Flow. You can also open your own MP4 that is at least 1.5 seconds long.
 
-Each rehearsal uses one physical device, two virtual views and one local video. The phone decodes and pauses the source. An operator can name the subject or select a reference in the opening still. Camera A and B initially receive the full frame nearest 0.50 seconds. Each view makes a separate strictly on-device Firebase AI Logic request. Both measurements enter the same framing and role-assignment policy as the live crew. A virtual camera can center a digital crop on the subject's observed position.
+1. The rehearsal starts with two virtual cameras, A and B, showing the same full frame. Keep "the runner in the teal top" or name another subject. You can also choose a subject in the opening still.
+2. Choose where to analyze the frames. **On this phone** is the default and requires a local model. To use a phone without one, tap **Analysis: On this phone** and choose **Allow cloud fallback**. The phone tries its local model first. Google may process the reduced frames, the subject name and the matched point if you selected a subject in the still. The choice cannot change during a run. Opening another clip sets it back to **On this phone**.
+3. Tap **Check starting views**. Each view makes its own Firebase AI Logic request, and the crew's rules assign a framing to each view. Each result shows where its check ran.
+4. Choose **Apply suggested framing** or **Keep current views**, then tap **Check new frames**. A later frame decides the result. Applying a suggestion does not pass on its own.
+5. Tap **Play both virtual views** to play both crops on the same clock. Tap **Reset for another take** to try again.
 
-After the first checks, choose **Keep current views** or **Apply suggested framing**. Keeping leaves both crop windows alone. Applying makes the suggested digital crop. **Check new frames** decodes the same later source time (1.50 seconds) in either condition and sends the actual pixels of each virtual view to the SDK. The returned boxes and the existing crew state machine determine the verdict. Reset to repeat the other condition from the same start.
+The bundled race scene is checked at the frames nearest 0.25 and 0.75 seconds. Other clips use 0.50 and 1.50 seconds. When a subject's box is at least as tall as it is wide, a suggested close view normally keeps space above it and cuts off its lower part. If you selected a detail that could leave that crop, CrewCam uses a centered crop instead.
 
-**Run details** shows the source time, crop coordinates, actual Firebase source and model, inference duration and a prefix of the input-pixel digest. The phone also writes a per-run JSON file under its application-specific external `files/rehearsals` directory. It contains the source digest, source frame index and presentation time, crop in source-image pixels, dimensions and SHA-256 of the exact ARGB model input. A failed or interrupted round leaves its observed requests in the record. A physical camera trial has separate sensor timestamps, Nearby transport and camera originals.
+**Run details** shows the source time, crop, response source, model and response time for each check. The app saves each run as JSON in its external `files/rehearsals` folder. The record includes the selected route and the source clip's SHA-256. [Results with 1.0.1](validation/README.md)
 
-Select **Play both virtual views** after the verdict. A single Android player decodes the source while the renderer draws both crop windows on each update. Watch the shared source clock while the room stays wide in A and the chosen detail fills more of B. The receipt records the first and last displayed player positions and how many distinct positions were drawn.
-
-The comparison tool checks the source times, pixel hashes and actual SDK responses together. Export both JSON receipts from the phone’s app-specific rehearsal folder. Pass the Keep receipt first and the Apply receipt second.
-
-```sh
-python scripts/compare_rehearsals.py path/to/keep.json path/to/apply.json
-```
-
-The report lists which later camera inputs changed, both measured verdicts and their respective inference receipts.
-
-For the bundled scene, the default subject is the light-blue ball in front of the baby. In the first matched experiment, all eight requests for the two branches returned `ON_DEVICE` with `nano-v4-fast`. Both unadjusted views stayed wide in the keep condition, and the later frame prompted a retry. In the adjusted condition A kept the entire 1920 × 1080 source, B used the rectangle (928, 644) to (1409, 915), and the later check verified wide and medium. A separate trial on the baby's face produced two uncertain observations at 43.1% extent, inside the framing policy's gap. The app withheld a role assignment for that trial.
+**First Finish framing study** is a separate example. Its two views were framed by hand and do not use AI.

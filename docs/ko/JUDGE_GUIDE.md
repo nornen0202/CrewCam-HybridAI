@@ -1,49 +1,38 @@
-# CrewCam 사용해 보기 (심사 가이드 한국어판)
+# CrewCam 사용해 보기
 
-> 심사위원용 원문은 영문 [JUDGE_GUIDE.md](../JUDGE_GUIDE.md)입니다. 앱 화면이 영어이므로 버튼 이름은 영어 그대로 적었습니다.
+> 심사용 원문은 [영문 심사 가이드](../JUDGE_GUIDE.md)입니다. 앱 화면이 영어이므로 버튼 이름도 영어로 적었습니다.
 
-**Devpost 심사 양식의 테스트 빌드 링크를 열고 `CrewCam Hybrid 0.5-hybrid (7)`을 찾으세요.** Android에서 쓸 수 있는 Google 계정으로 CrewCam Hackathon Judges 그룹에 참여합니다. 그 기기에서 버전 0.5 Firebase 이메일을 열고 **Download the latest build**를 누릅니다. 앱은 무료입니다. 서명된 APK의 SHA-256은 `405a45b6b96907d6c610b78e6971971ac99cc6d7ca40431e140ab7d26e463300`입니다. [0.5 빌드 기록](../validation/2026-11-29/final-candidate.md)
+## 설치
 
-## 필요한 폰
+Devpost 양식의 테스트 빌드 링크를 열고, Android에서 쓰는 Google 계정으로 **CrewCam Hackathon Judges** 그룹에 가입하세요. 기기에서 Firebase 배포 이메일을 열고 **CrewCam Hybrid 1.0.1-hybrid (9)**를 설치합니다. 앱은 무료입니다. 패키지는 `com.galaxycrew.crewcam.hybrid`이고, 서명된 APK의 SHA-256은 `312ebf37035e8cf46b84987caec819b1c20523047b0ef585737fa4b3852e56ef`입니다.
 
-온디바이스 기능을 모두 쓰려면 Firebase AI Logic 온디바이스 SDK에서 Gemini Nano를 지원하는 Android 폰(예: Galaxy S25 Ultra, Z Fold8)이 필요합니다. [지원 기기](https://developers.google.com/ml-kit/genai)
+## 어떤 기기에서 쓸 수 있나요?
 
-로컬 모델이 없는 폰에서도 다음은 동작합니다.
+- **지원되는 Gemini Nano 모델이 있는 기기:** 온디바이스로 확인할 수 있습니다. 기기, 소프트웨어, 설치된 모델에 따라 다릅니다. [지원 기기](https://developers.google.com/ml-kit/genai)
+- **Gemini Nano가 없는 기기:** **Allow cloud fallback**을 선택하면 리허설과 실시간 확인을 할 수 있습니다. 인터넷이 필요합니다. 리허설은 Galaxy Tab S7+에서 확인했습니다. 사진 속 번호 후보에는 로컬 모델이 꼭 필요하지만, 탭하거나 드래그해 피사체를 고를 수 있습니다.
 
-- **Settings → Sample checks**의 **Cloud sample**, **Local-first sample**, **Stable-model fallback sample**. 로컬 우선 샘플은 자동으로 클라우드로 넘어가고, 결과에 출처가 **IN CLOUD**로 표시됩니다.
-- **On this phone → Allow cloud fallback**을 선택한 뒤의 라이브 카메라 확인.
-- **Select in photo**에서 탭이나 드래그로 피사체 지정.
+## 한 기기로 시작하기(약 2분)
 
-다음은 온디바이스 모델이 필요합니다: **Try the rehearsal**, **On-device sample**, **Select in photo**의 번호 후보. 로컬 전용 요청은 프레임을 클라우드로 보내지 않으므로, 미지원 폰에서는 클라우드로 넘어가지 않고 결과 없이 끝납니다.
+1. **Try the rehearsal**을 엽니다. 카메라 권한은 필요 없습니다.
+2. Gemini Nano가 없다면 **Analysis: On this phone**을 누르고 **Allow cloud fallback**을 선택합니다. Google이 축소된 화면과 피사체 이름을 처리할 수 있습니다. 정지 화면에서 피사체를 골랐다면 일치한 지점도 처리할 수 있습니다.
+3. "the runner in the teal top"을 그대로 두고 **Check starting views**를 누릅니다. 결과마다 **ON DEVICE** 또는 **IN CLOUD**가 표시됩니다.
+4. 더 가까운 구도를 제안하면 **Apply suggested framing**과 **Check new frames**를 차례로 누릅니다. 새 화면이 제안과 맞으면 **Verified**가 나옵니다.
+5. **Play both virtual views**로 두 화면을 비교합니다. **Reset for another take**를 누르고 **Keep current views**도 시험해 보세요. 두 화면의 구도 크기가 여전히 같으면 다시 확인하라는 안내가 나옵니다.
 
-## 1분 샘플
+한 기기에서 생성 영상 하나를 두 가상 화면으로 보여 주는 시험입니다. 모델의 응답에 따라 다시 확인하라는 안내가 나올 수 있습니다. **Settings → First Finish framing study**는 사람이 구도를 정한 별도 예시이며 AI를 쓰지 않습니다.
 
-**Settings → Sample checks**를 엽니다. 테스트 입력은 폰에서 그린 주황색 공 그림이라 카메라가 필요 없습니다.
+## 두 폰으로 촬영하기
 
-1. **On-device sample**은 로컬 전용 응답을 요청합니다. 성공하면 출처가 **ON DEVICE**로 표시됩니다.
-2. **Local-first sample**은 폰을 우선하고 클라우드로 폴백합니다. 사진 아래 출처를 확인하세요.
-3. **Cloud sample**은 클라우드를 직접 요청합니다.
-4. **Stable-model fallback sample**은 stable 온디바이스 모델 범주를 고릅니다. 폰에서 쓸 수 없으면 SDK가 자동으로 클라우드를 쓰고 그 사실을 표시합니다.
+1. 카메라 권한을 허용하고, 카메라 이름을 눌러 **Crew setup**을 엽니다. A에서는 **Lead a crew → 2 phones → Open crew**를, B에서는 **Join a crew → 2 phones → Find crew**를 선택합니다. Nearby 권한을 허용하고, 두 폰의 코드가 같은지 확인합니다.
+2. 같은 피사체를 비춥니다. 나중에 화면을 넓힐 수 있게 먼저 두 폰을 확대합니다. A의 **Direction sheet**에 피사체를 입력하고 **Check team framing**을 누릅니다. B에서는 **I see the subject · Check frame**을 누르고 확인합니다.
+3. 구도가 배정되면 두 폰에서 **Accept cue**를 누릅니다. 안내대로 조정한 다음, 두 폰에서 **My shot is ready**를 누릅니다. AI는 다른 사람을 찾지 않습니다. 넓은 화면에 무엇을 더 담을지는 촬영자가 정합니다.
+4. A에서 **Verify fresh views**를 누르고, B에서도 새 화면을 확인합니다. **Fresh views verified**는 확인한 순간에 두 화면이 제안과 맞았다는 뜻입니다.
+5. 각 폰에서 **Record original**을 누르고, 끝나면 **Stop recording**을 누릅니다. **Settings → Play last original**에서 그 폰의 무음 MP4를 볼 수 있습니다. 두 폰의 녹화가 자동으로 함께 시작되지는 않습니다.
 
-추가 클라우드 테스트 세 개가 결과가 알려진 미디엄 공, 클로즈 공, 빈 테이블을 확인합니다. **Model setup and other checks**의 **Check preview model availability**는 Firebase가 보는 모델 범주를 보여 주고, **Prepare local model**은 AICore가 다운로드 가능하다고 하면 다운로드를 시작합니다. [AICore 프리뷰](https://developers.google.com/ml-kit/genai/aicore-dev-preview)
+각 폰은 **On this phone**으로 시작합니다. **Settings → On this phone → Allow cloud fallback**을 선택하면 그 폰에만 적용됩니다. Google이 그 폰의 축소된 전체 화면, 피사체 이름, 선택한 지점을 처리할 수 있습니다. Nearby는 판정, 처리 위치, 확인 시간을 리드 폰에 보냅니다. 참가한 폰에서 **Crew photo on**을 켜면 작은 확인 사진도 보냅니다. 기본값은 꺼짐입니다.
 
-## 폰 한 대로 리허설
+## 폰 한 대로 실제 피사체 확인하기
 
-첫 카메라 권한 화면의 **Try the rehearsal**, 또는 카메라를 켠 뒤 **Settings → Try the rehearsal**로 시작합니다. 폰 한 대가 내장된 생성 영상을 두 개의 가상 카메라로 재생하고, 각각 따로 온디바이스 요청을 보내며, 실제 크루와 같은 역할 배분과 재확인 정책을 거칩니다. **Keep current views**와 **Apply suggested framing**을 비교한 뒤 **Check new frames**를 누르세요. [리허설 상세](../REHEARSAL.md)
+카메라 권한을 허용하고 **Direction sheet**에 피사체를 입력한 다음, **Check my frame**을 누릅니다. **Select in photo**로 화면을 멈추고 탭하거나 드래그해 피사체를 고를 수도 있습니다.
 
-## 라이브 피사체 촬영
-
-카메라 권한을 허용하고 후면 카메라로 개인 정보가 없는 소품을 비춥니다. 피사체를 구체적으로 입력하거나, **Select in photo**로 화면을 멈춘 뒤 번호 상자를 탭하거나 디테일을 드래그하고 **Use selection**을 누릅니다. **Check my frame**을 누르면 구도, SDK가 실제로 쓴 출처, 확인 시각이 나옵니다. 공개되거나 연출된 피사체라면 **On this phone → Allow cloud fallback**을 고를 수 있습니다. **Record original → Stop recording** 후 **Settings → Play last original**로 저장된 무음 영상을 엽니다.
-
-## 폰 두 대 페어링
-
-1. 카메라 A에서 **Crew setup → Lead a crew → 2 phones**, 카메라 B에서 **Crew setup → Join a crew → 2 phones**를 고릅니다. Nearby 권한을 허용하고 같은 페어링 숫자를 확인합니다.
-2. 두 카메라를 같은 소품에 맞춥니다. A에서 설명을 입력하고 **Check team framing**을 시작합니다. B는 보이는 피사체를 확인합니다. 각 폰은 자기 클라우드 설정으로 따로 추론을 요청합니다.
-3. 각 폰에서 제안을 읽고 수락합니다. 요청받은 만큼만 조정하고 각 폰에서 **My shot is ready**를 누릅니다. A에서 **Verify fresh views**를 누르고 B에서 후속 확인을 승인합니다.
-4. 두 폰에서 녹화하고 각각 멈춘 뒤 파일을 재생합니다. 앱은 녹화 전에 구도를 확인하며, 셔터를 동기화하지는 않습니다.
-
-멤버는 **Crew photo on**을 켜서 리더에게 작은 확인 사진을 보낼 수 있습니다. 기본값은 꺼짐이며 클라우드 분석과는 별개입니다.
-
-## 문제가 생기면
-
-연결이 끊기면 다시 페어링하고 새 확인을 시작하세요. 피사체가 불확실하면 피사체 전체가 보이게 구도를 바꾼 뒤 다시 시도하세요. 로컬 모델을 쓸 수 없으면 **Model setup and other checks**에서 프리뷰 범주를 확인하거나 클라우드 폴백을 허용하세요.
+확인에 실패하면 피사체 전체가 잘 보이게 하고 화면 끝에서 떨어뜨린 뒤 다시 시도하세요. 가까운 구도를 원할 때는 일부가 잘려도 됩니다. 연결이 끊기면 다시 연결하고 새로 확인합니다. [시험 기록(영어)](../validation/README.md)

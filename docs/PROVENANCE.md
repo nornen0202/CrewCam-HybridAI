@@ -9,9 +9,9 @@ The Firebase contest entry began on November 17, 2026. The individual entrant’
 
 ## First Finish
 
-The entrant created a five-second film of a fictional finish line in Google Flow. In the First Finish study, both virtual views use the same source frame. An authored crop follows the runner and another holds the supporter and both clapping hands. The source is 1280 × 720 at 24 fps. Its SHA-256 is `1682653b666f30846c4612691300484771f2fc6a72414788cfbcee81a9a621b9`.
+The entrant created a five-second film of a fictional finish line in Google Flow. In the First Finish study, both virtual views use the same source frame. An authored crop follows the runner, and a wider authored crop holds the runner and the supporter. The source is 1280 × 720 at 24 fps. Its SHA-256 is `1682653b666f30846c4612691300484771f2fc6a72414788cfbcee81a9a621b9`.
 
-The live race-bib test used a Galaxy S25 Ultra and a Galaxy Z Fold8 pointed at a Galaxy Tab that played the staged scene. Its two initial checks produced retries. The test used the signed 0.5 build. [Hardware test records](../README.md#what-we-tested-on-05)
+Tests with this scene are listed with their builds and devices in the [test records](validation/README.md).
 
 The camera interface uses the entrant’s editable viewfinder and direction-sheet layouts. The implementation renders Android controls over live CameraX input. The design file contains a still preview for comparing layouts. [Editable camera designs](https://www.figma.com/design/uyO3qSe1tKZZNoQTAKofuT)
 
@@ -19,7 +19,7 @@ The demo score, “After the Line”, was composed and synthesized for this edit
 
 ## Android rehearsal
 
-The signed 0.5 build includes a locally supplied, generated first-birthday clip for the one-phone rehearsal. It feeds two virtual crops from the same local movie into the framing workflow. Source builders can import a local MP4 through Android’s document picker. The bundled movie stays outside Git.
+The rehearsal opens with the First Finish clip above, which is included in Git. It feeds two virtual crops from that clip into the framing workflow. Operators can also open a local MP4 through Android’s document picker. Earlier builds opened with a generated first-birthday clip that stays outside Git.
 
 ## Licenses
 
