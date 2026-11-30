@@ -15,7 +15,7 @@ Tests with this scene are listed with their builds and devices in the [test reco
 
 The camera interface uses the entrant’s editable viewfinder and direction-sheet layouts. The implementation renders Android controls over live CameraX input. The design file contains a still preview for comparing layouts. [Editable camera designs](https://www.figma.com/design/uyO3qSe1tKZZNoQTAKofuT)
 
-The video narration is synthesized with Gemini TTS. It is not a recording of a person. The earlier demo score, “After the Line”, was composed and synthesized for this edit from oscillators and percussion envelopes. The edit uses English titles and subtitles. Its score contains no sampled performance or recorded crowd audio. Segoe UI, Georgia and Consolas appear as rasterized text in the video or stills. Font files are not embedded. [Microsoft’s guidance on video captions and graphics](https://learn.microsoft.com/en-us/typography/fonts/font-faq)
+The [final demo video](https://www.youtube.com/watch?v=qBPc_sNV5SY) uses English titles, English captions and narration synthesized with Gemini TTS. The narration is not a recording of a person, and the video has no music. An earlier demo used a score, “After the Line”, which was composed and synthesized from oscillators and percussion envelopes. That score contains no sampled performance or recorded crowd audio. Segoe UI, Georgia and Consolas appear as rasterized text in the video or stills. Font files are not embedded. [Microsoft’s guidance on video captions and graphics](https://learn.microsoft.com/en-us/typography/fonts/font-faq)
 
 ## Android rehearsal
 

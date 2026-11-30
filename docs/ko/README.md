@@ -4,6 +4,8 @@
 
 **폰 두 대, 같은 순간, 서로 다른 두 장면.** CrewCam은 중요한 순간이 오기 전에 각 폰의 화면을 확인합니다. 함께 찍는 사람들이 모두 같은 장면만 찍지 않도록 돕습니다.
 
+**[데모 영상 보기(1분 41초, 영어)](https://www.youtube.com/watch?v=qBPc_sNV5SY)** · [Android APK 내려받기](https://github.com/nornen0202/CrewCam-HybridAI/releases/tag/v1.0.2)
+
 ![두 폰으로 촬영한 원본. A에는 러너가 크게, B에는 러너와 박수 치는 응원자가 함께 보입니다](../images/two-phone-originals.jpg)
 
 _CrewCam 1.0.2의 지시에 따라 B를 넓히고 두 화면 모두 온디바이스로 합격한 뒤 촬영했습니다. 모니터에 띄운 생성 영상을 찍었습니다. 사진은 모니터 가장자리가 보이지 않게 잘랐고, 두 녹화의 시간은 맞추지 않았습니다._
