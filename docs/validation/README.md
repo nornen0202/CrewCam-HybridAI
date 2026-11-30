@@ -2,18 +2,31 @@
 
 Each record names the build and device it used. These are small, controlled trials, not success rates.
 
-## 1.0.1 rehearsal with cloud fallback
+## Race-scene rehearsals on November 30, 2026
 
-November 30, 2026. Galaxy Tab S7+ (SM-T975N) with no local model available. We ran the signed `1.0.1-hybrid (9)` APK (SHA-256 `312ebf37035e8cf46b84987caec819b1c20523047b0ef585737fa4b3852e56ef`) and confirmed that the installed APK had the same hash. The rehearsal used one device, two virtual views and one clip generated with Google Flow. We operated the app over USB. The subject was "the runner in the teal top", and the operator allowed cloud fallback.
+Each run used one device and two virtual views of the same clip, which was generated with Google Flow. The subject was "the runner in the teal top". We operated the app over USB. The tested APKs were installed on the devices listed for them, and the installed files had the hashes below.
 
-| Run | Choice | First check (A / B) | New frames (A / B) | Result |
-| --- | --- | --- | --- | --- |
-| `4604fce7` | Apply suggestion | Medium / Medium | Medium / Close | Verified |
-| `a8426d21` | Keep both views | Medium / Medium | Medium / Medium | Asked for another check |
-| `e3e72c84` | Apply suggestion | Medium / Medium | Medium / Close | Verified |
+- `1.0.1-hybrid (9)`: `312ebf37035e8cf46b84987caec819b1c20523047b0ef585737fa4b3852e56ef`
+- `1.0.2-hybrid (10)`: `7cde3a35ae6cc52bc277c1100a29976beeab427fa86129b40aeaa2b91d98874c`
 
-All 12 checks returned `IN_CLOUD` from `gemini-3.5-flash-lite` in 2.0 to 4.9 seconds. Both first checks used the full frame nearest 0.25 seconds, and both new checks used the frame nearest 0.75 seconds. In the verified runs, view A included the runner and the supporter, and view B was close on the runner. [Run data](rehearsal-1.0.1.json)
+| Run | Build | Device | Choice | Where checks ran | New frames (A / B) | Time per check | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `4604fce7` | 1.0.1 | Tab S7+ | Apply | Cloud | Medium / Close | 2.3–4.9 s | Verified |
+| `a8426d21` | 1.0.1 | Tab S7+ | Keep | Cloud | Medium / Medium | 2.0–4.7 s | Asked for another check |
+| `e3e72c84` | 1.0.1 | Tab S7+ | Apply | Cloud | Medium / Close | 2.6–4.2 s | Verified |
+| `5598477f` | 1.0.1 | S25 Ultra | Apply | On device | Medium / Close | 11.4–15.0 s | Verified |
+| `bd3f8923` | 1.0.2 | S25 Ultra | Apply | On device | Medium / Close | 10.4–14.3 s | Verified |
+| `929ec08d` | 1.0.2 | Tab S7+ | None | Cloud | None | 8.2 s (A) | Interrupted |
+| `36d90d39` | 1.0.2 | Tab S7+ | Apply | Cloud | Medium / Close | 2.0–5.0 s | Verified |
+
+In each completed run, both starting views were medium. In each verified run, view A included the runner and supporter, and view B was close on the runner. The starting check used the frame nearest 0.25 seconds. In completed runs, the later check used the frame nearest 0.75 seconds.
+
+- **Galaxy S25 Ultra (SM-S938N):** runs used on-device only mode and `nano-v4-fast`. The typed requests failed in the 1.0.1 run, and the checked text format was used. Output modes for all runs are in the data.
+- **Galaxy Tab S7+ (SM-T975N):** no local model was available. With cloud fallback allowed, completed checks used `gemini-3.5-flash-lite`.
+- **Interrupted run:** the test automation looked for the next button before the starting check finished, so we restarted. It is not counted as a pass or a retry.
+
+Version 1.0.2 also restores the framing cue and check button in landscape when the direction sheet is closed. We confirmed both on the S25 Ultra. [Run data](rehearsals.json)
 
 ## 0.5 race-bib checks on two phones
 
-On November 29, a Galaxy S25 Ultra and a Galaxy Z Fold8 ran two separate checks of the runner's race bib in the signed `0.5-hybrid (7)` build. In the first, both phones returned `ON_DEVICE` and the app reported two tight views. In the second, camera B did not locate the bib. Both ended before anyone accepted a role. Version 1.0.1 changed the message shown when roles cannot be assigned. The final framing values from the first check were not kept, so we have not confirmed that the old message caused its result. [Run data](first-finish.json)
+On November 29, a Galaxy S25 Ultra and a Galaxy Z Fold8 ran two separate checks of the runner's race bib in the signed `0.5-hybrid (7)` build. In the first, both phones returned `ON_DEVICE` and the app reported two tight views. In the second, camera B did not locate the bib. Both ended before anyone accepted a role. Since 1.0.1, the message shown when roles cannot be assigned names the framing the cameras reported. The final framing values from the first check were not kept, so we have not confirmed that the old message caused its result. [Run data](first-finish.json)

@@ -31,7 +31,9 @@ Gemini locates the subject. Tested Kotlin rules turn its size into wide, medium 
 
 ## What I tested
 
-I ran the signed 1.0.1 build on a Galaxy Tab S7+ with no local model. I allowed cloud fallback and used the one-phone rehearsal with the race scene. In both trials where I applied the suggestion, the new frames passed. View A included the runner and supporter, while view B was close on the runner. In one control trial I kept both views, and CrewCam asked for another check. All 12 checks ran in the cloud and took 2.0 to 4.9 seconds. I used one device with two virtual views. [Test records](https://github.com/nornen0202/CrewCam-HybridAI/blob/main/docs/validation/README.md)
+I ran the race-scene rehearsal on both routes with the signed 1.0.2 build. On a Galaxy S25 Ultra set to on-device only, Gemini Nano completed all four checks in 10.4 to 14.3 seconds each. On a Galaxy Tab S7+ with no local model and cloud fallback allowed, Gemini in the cloud completed all four in 2.0 to 5.0 seconds each. Each completed run followed the suggestion and passed on new frames. View A included the runner and supporter, while view B was close on the runner.
+
+In a 1.0.1 control on the tablet, I kept both views unchanged and CrewCam asked for another check. Each run used one device with two virtual views. The records also include an interrupted tablet run. [Test records](https://github.com/nornen0202/CrewCam-HybridAI/blob/main/docs/validation/README.md)
 
 I generated the race scene with Google Flow.
 

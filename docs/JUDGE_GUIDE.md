@@ -2,11 +2,11 @@
 
 ## Install
 
-Open the test-build link in the Devpost form. Join the **CrewCam Hackathon Judges** group with a Google account you can use on your Android device. Open the Firebase release email on that device and install **CrewCam Hybrid 1.0.1-hybrid (9)**. It is free. The package is `com.galaxycrew.crewcam.hybrid`, and the signed APK's SHA-256 is `312ebf37035e8cf46b84987caec819b1c20523047b0ef585737fa4b3852e56ef`.
+Open the test-build link in the Devpost form. Join the **CrewCam Hackathon Judges** group with a Google account you can use on your Android device. Open the Firebase release email on that device and install **CrewCam Hybrid 1.0.2-hybrid (10)**. It is free. The package is `com.galaxycrew.crewcam.hybrid`, and the signed APK's SHA-256 is `7cde3a35ae6cc52bc277c1100a29976beeab427fa86129b40aeaa2b91d98874c`.
 
 ## Which device you need
 
-- **With a supported Gemini Nano model:** checks can run on the device. Availability depends on the device, its software and the installed model. [Supported devices](https://developers.google.com/ml-kit/genai)
+- **With a supported Gemini Nano model:** checks can run on the device. On a Galaxy S25 Ultra, each rehearsal check took 10 to 15 seconds in our tests. Availability depends on the device, its software and the installed model. [Supported devices](https://developers.google.com/ml-kit/genai)
 - **Without Gemini Nano:** run the rehearsal and live checks with **Allow cloud fallback**. This needs an internet connection. The rehearsal worked this way on a Galaxy Tab S7+. Numbered suggestions in a frozen photo always need a local model, but you can tap or drag to select instead.
 
 ## Start with one phone (about 2 minutes)

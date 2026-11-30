@@ -4,11 +4,11 @@
 
 ## 설치
 
-Devpost 양식의 테스트 빌드 링크를 열고, Android에서 쓰는 Google 계정으로 **CrewCam Hackathon Judges** 그룹에 가입하세요. 기기에서 Firebase 배포 이메일을 열고 **CrewCam Hybrid 1.0.1-hybrid (9)**를 설치합니다. 앱은 무료입니다. 패키지는 `com.galaxycrew.crewcam.hybrid`이고, 서명된 APK의 SHA-256은 `312ebf37035e8cf46b84987caec819b1c20523047b0ef585737fa4b3852e56ef`입니다.
+Devpost 양식의 테스트 빌드 링크를 열고, Android에서 쓰는 Google 계정으로 **CrewCam Hackathon Judges** 그룹에 가입하세요. 기기에서 Firebase 배포 이메일을 열고 **CrewCam Hybrid 1.0.2-hybrid (10)**를 설치합니다. 앱은 무료입니다. 패키지는 `com.galaxycrew.crewcam.hybrid`이고, 서명된 APK의 SHA-256은 `7cde3a35ae6cc52bc277c1100a29976beeab427fa86129b40aeaa2b91d98874c`입니다.
 
 ## 어떤 기기에서 쓸 수 있나요?
 
-- **지원되는 Gemini Nano 모델이 있는 기기:** 온디바이스로 확인할 수 있습니다. 기기, 소프트웨어, 설치된 모델에 따라 다릅니다. [지원 기기](https://developers.google.com/ml-kit/genai)
+- **지원되는 Gemini Nano 모델이 있는 기기:** 온디바이스로 확인할 수 있습니다. S25 Ultra에서 시험했을 때는 리허설 확인 한 번에 10~15초 걸렸습니다. 기기, 소프트웨어, 설치된 모델에 따라 다릅니다. [지원 기기](https://developers.google.com/ml-kit/genai)
 - **Gemini Nano가 없는 기기:** **Allow cloud fallback**을 선택하면 리허설과 실시간 확인을 할 수 있습니다. 인터넷이 필요합니다. 리허설은 Galaxy Tab S7+에서 확인했습니다. 사진 속 번호 후보에는 로컬 모델이 꼭 필요하지만, 탭하거나 드래그해 피사체를 고를 수 있습니다.
 
 ## 한 기기로 시작하기(약 2분)

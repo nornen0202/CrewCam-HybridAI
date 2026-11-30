@@ -10,6 +10,6 @@ Open **Try the rehearsal** from the first screen, or from **Settings**. It needs
 
 The bundled race scene is checked at the frames nearest 0.25 and 0.75 seconds. Other clips use 0.50 and 1.50 seconds. When a subject's box is at least as tall as it is wide, a suggested close view normally keeps space above it and cuts off its lower part. If you selected a detail that could leave that crop, CrewCam uses a centered crop instead.
 
-**Run details** shows the source time, crop, response source, model and response time for each check. The app saves each run as JSON in its external `files/rehearsals` folder. The record includes the selected route and the source clip's SHA-256. [Results with 1.0.1](validation/README.md)
+**Run details** shows the source time, crop, response source, model and response time for each check. The app saves each run as JSON in its external `files/rehearsals` folder. The record includes the selected route and the source clip's SHA-256. [Test results](validation/README.md)
 
 **First Finish framing study** is a separate example. Its two views were framed by hand and do not use AI.

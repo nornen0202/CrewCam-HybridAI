@@ -4,7 +4,7 @@
 
 ![The one-phone rehearsal after a verified check: view A keeps the runner and the supporter, view B is close on the runner](docs/images/rehearsal-verified.jpg)
 
-_The one-phone rehearsal in 1.0.1. Two virtual views of a generated race scene, after CrewCam suggested a closer view for B and checked new frames._
+_The one-device rehearsal, shown in 1.0.1 on a tablet. Two virtual views of a generated race scene, after CrewCam suggested a closer view for B and checked new frames._
 
 **Why it matters:** people who film the same finish line, graduation or performance often all zoom in on the same person. With CrewCam, one camera can stay close while another keeps the scene around them. Each operator keeps their own original recording.
 
@@ -29,7 +29,14 @@ Firebase App Check protects the calls. Release builds use Play Integrity.
 
 ## What we tested
 
-On a Galaxy Tab S7+ with no local model, we ran the signed 1.0.1 build three times with cloud fallback allowed. Applying the suggested framing passed in both trials. Keeping both views unchanged asked for another check in the one control trial. These runs used one device with two virtual views, not two cameras. [Test records](docs/validation/README.md)
+The race-scene rehearsal was verified on both routes with the signed 1.0.2 build. Each device had one completed run that applied the suggestion. One extra tablet run was interrupted by the test automation and is not counted as a pass or a retry.
+
+| Device | Where the checks ran | Result | Time per check |
+| --- | --- | --- | --- |
+| Galaxy S25 Ultra, on-device only | `ON_DEVICE`, `nano-v4-fast` | Verified | 10.4–14.3 s |
+| Galaxy Tab S7+, no local model, cloud fallback allowed | `IN_CLOUD`, `gemini-3.5-flash-lite` | Verified | 2.0–5.0 s |
+
+In a 1.0.1 control on the tablet, keeping both views unchanged asked for another check. Each run used one device with two virtual views, not two cameras. [All runs and test records](docs/validation/README.md)
 
 ## Build and configure
 
