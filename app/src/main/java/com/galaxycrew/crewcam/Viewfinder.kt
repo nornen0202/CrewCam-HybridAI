@@ -90,10 +90,11 @@ internal class Viewfinder(context: Context, private val style: CaptureStyle) : F
         visibility = GONE
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
     }
+    private val controlSpacer = View(context)
     private val cameraControls = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL or Gravity.END
         addView(direction)
-        addView(View(context), LinearLayout.LayoutParams(0, 0, 1f))
+        addView(controlSpacer, LinearLayout.LayoutParams(0, 0, 1f))
         addView(zoom, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6) })
         addView(record, LinearLayout.LayoutParams(dp(58), dp(72)).apply { marginStart = dp(6) })
     }
@@ -226,6 +227,8 @@ internal class Viewfinder(context: Context, private val style: CaptureStyle) : F
             wideLayout = wide
             lower.orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             lower.gravity = Gravity.BOTTOM
+            // A weighted spacer makes this wrapped row take the full width and squeezes out the cue.
+            controlSpacer.visibility = if (wide) GONE else VISIBLE
             cueSlot.layoutParams = if (wide) LinearLayout.LayoutParams(0, -2, 1f)
                 else LinearLayout.LayoutParams(-1, -2)
             cameraControls.layoutParams = LinearLayout.LayoutParams(if (wide) -2 else -1, -2)

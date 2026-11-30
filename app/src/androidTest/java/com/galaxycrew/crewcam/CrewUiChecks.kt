@@ -66,6 +66,7 @@ class CrewUiChecks : Instrumentation() {
             }
             layout()
             check(screen.preview.width == width && screen.preview.height == height)
+            check(screen.check.width >= 48 * density && screen.check.height >= 48 * density)
             val action = children(screen.root).filterIsInstance<Button>().single { it.text == "Direction sheet" }
             action.performClick()
             layout()
