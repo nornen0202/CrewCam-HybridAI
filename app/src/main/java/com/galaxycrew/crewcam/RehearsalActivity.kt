@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.widget.*
@@ -17,6 +18,7 @@ import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -36,6 +38,9 @@ class RehearsalActivity : ComponentActivity() {
     private var crew: RehearsalCrew? = null
     private var reference: AppearanceReference? = null
     private var job: Job? = null
+    /** Chosen while the starting views are shown; a run keeps the route it started with. */
+    private var route = Route.PRIVATE
+    private var routeDialog: AlertDialog? = null
     private val ink = Color.rgb(16, 36, 33)
     private val mint = Color.rgb(161, 228, 195)
     private val root by lazy {
@@ -54,10 +59,11 @@ class RehearsalActivity : ComponentActivity() {
     private val origin by lazy { label("", 14) }
     private val stageLabel by lazy { label("", 17, true) }
     private val status by lazy { label("", 17, true).apply { setTextColor(mint) } }
+    private val elapsed by lazy { label("", 14).apply { visibility = View.GONE } }
     private val subject by lazy {
         EditText(this).apply {
             setSingleLine()
-            setText("light blue ball on the table in front of the baby")
+            setText("the runner in the teal top")
             textSize = 16f
             selectAllOnFocusCompat()
         }
@@ -72,6 +78,7 @@ class RehearsalActivity : ComponentActivity() {
     private val captions = mutableMapOf<String, TextView>()
     private val board by lazy { CameraBoard(this) }
     private val pick by lazy { button("Select subject in still") { selectSubject() } }
+    private val analysis by lazy { button("") { chooseAnalysis() } }
     private val check by lazy { button("Check starting views") { checkViews(false) } }
     private val keep by lazy { button("Keep current views") { choose(false) } }
     private val adjust by lazy { button("Apply suggested framing") { choose(true) } }
@@ -147,8 +154,10 @@ class RehearsalActivity : ComponentActivity() {
         }
         contents.addView(strip)
         contents.addView(status)
+        contents.addView(elapsed)
         contents.addView(subject)
         contents.addView(pick)
+        contents.addView(analysis)
         contents.addView(check)
         contents.addView(row(keep, adjust))
         contents.addView(fresh)
@@ -178,6 +187,7 @@ class RehearsalActivity : ComponentActivity() {
 
     private fun load(uri: Uri?) {
         if (job?.isActive == true) return
+        route = Route.PRIVATE
         step = Step.PREPARING
         status.text = "Opening the local clip…"
         render()
@@ -185,7 +195,11 @@ class RehearsalActivity : ComponentActivity() {
             try {
                 val next =
                     withContext(Dispatchers.IO) {
-                        RehearsalSource.open(this@RehearsalActivity, uri)
+                        RehearsalSource.open(
+                            this@RehearsalActivity,
+                            uri,
+                            builtIn = RehearsalSource.BuiltIn.FIRST_FINISH,
+                        )
                     }
                 source?.let {
                     it.close()
@@ -241,7 +255,7 @@ class RehearsalActivity : ComponentActivity() {
         val src = source ?: return
         val movie =
             withContext(Dispatchers.IO) {
-                src.frame(if (after) RehearsalSource.FRESH_US else RehearsalSource.INITIAL_US)
+                src.frame(if (after) src.freshUs else src.initialUs)
             }
         val duration = movie.ptsUs / 1_000_000.0
         stageLabel.text =
@@ -322,7 +336,7 @@ class RehearsalActivity : ComponentActivity() {
             if (isFresh) requireNotNull(crew)
             else {
                 val dir = File(getExternalFilesDir(null) ?: filesDir, "rehearsals")
-                RehearsalCrew(dir, src).also {
+                RehearsalCrew(dir, src, route).also {
                     crew = it
                     it.begin(name, reference?.takeIf { r -> r.subject == name })
                 }
@@ -330,6 +344,17 @@ class RehearsalActivity : ComponentActivity() {
         step = Step.CHECKING
         render()
         job = lifecycleScope.launch {
+            val self = coroutineContext[Job]
+            val started = SystemClock.elapsedRealtime()
+            elapsed.text = "Elapsed 0 s"
+            // Stops with this job; a later job's timer text is never overwritten by this one.
+            val ticker = launch {
+                while (true) {
+                    delay(1000)
+                    if (job !== self) break
+                    elapsed.text = "Elapsed " + (SystemClock.elapsedRealtime() - started) / 1000 + " s"
+                }
+            }
             try {
                 active.observeBoth(isFresh) { text ->
                     status.text = text
@@ -354,10 +379,36 @@ class RehearsalActivity : ComponentActivity() {
                 step = Step.RESULT
                 status.text = active.message
             } finally {
+                ticker.cancel()
                 render()
                 scroll.smoothScrollTo(0, 0)
             }
         }
+    }
+
+    private fun chooseAnalysis() {
+        if (step != Step.START) return
+        routeDialog?.dismiss()
+        routeDialog =
+            AlertDialog.Builder(this)
+                .setTitle("Where can this rehearsal be analyzed?")
+                .setMessage(
+                    "On this phone is the default. If you allow cloud fallback, the phone tries its " +
+                        "on-device model first, and Google may process the reduced virtual-view " +
+                        "frames, the subject name, and the matched point if you selected the subject " +
+                        "in the still. Subject suggestions in the still stay on this phone. " +
+                        "The choice is fixed once the check starts."
+                )
+                .setPositiveButton("Allow cloud fallback") { _, _ ->
+                    if (step == Step.START) route = Route.HYBRID
+                    render()
+                }
+                .setNeutralButton("On this phone") { _, _ ->
+                    if (step == Step.START) route = Route.PRIVATE
+                    render()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
     }
 
     private fun choose(adjust: Boolean) {
@@ -393,12 +444,18 @@ class RehearsalActivity : ComponentActivity() {
         origin.text =
             "1 phone · 2 virtual views · " +
                 (if (source?.generated == true) "generated Flow video" else "local video") +
-                " · on-device AI"
+                " · " +
+                (if ((crew?.route ?: route) == Route.HYBRID) "on-device AI first, cloud fallback allowed"
+                else "on-device AI")
         fun visible(v: View, yes: Boolean) {
             v.visibility = if (yes) View.VISIBLE else View.GONE
         }
         visible(subject, step == Step.START)
         visible(pick, step == Step.START)
+        visible(analysis, step == Step.START)
+        analysis.text =
+            if (route == Route.HYBRID) "Analysis: Cloud fallback allowed" else "Analysis: On this phone"
+        visible(elapsed, step == Step.CHECKING)
         visible(check, step == Step.START)
         visible(keep, step == Step.PLAN)
         visible(adjust, step == Step.PLAN)
@@ -441,6 +498,8 @@ class RehearsalActivity : ComponentActivity() {
     private fun dp(v: Int) = (resources.displayMetrics.density * v + .5f).toInt()
 
     override fun onStop() {
+        routeDialog?.dismiss()
+        routeDialog = null
         picking?.cancel()
         picking = null
         picker?.dismiss()

@@ -4,8 +4,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TeamRoundTest {
-    private fun view(frame: Long, framing: String, safe: Boolean = true) =
-        CameraView(frame, framing, safe, true, "ON_DEVICE", 5)
+    private fun view(frame: Long, framing: String, safe: Boolean = true, widen: Boolean = true) =
+        CameraView(frame, framing, safe, widen, "ON_DEVICE", 5)
 
     private fun overlapping() = TeamRound(2, "orange ball").apply {
         observe(round, "A", view(101, "WIDE"))
@@ -61,5 +61,37 @@ class TeamRoundTest {
         val t = overlapping(); t.fail("declined")
         assertFalse(t.accept(t.round, "A")); assertFalse(t.recheck())
         assertFalse(t.observe(t.round, "B", view(800, "MEDIUM")))
+    }
+    @Test fun bothWideWithoutTightenRetriesWithoutClaimingTightViews() {
+        val t = TeamRound(2, "runner")
+        t.observe(t.round, "A", view(1, "WIDE", safe = false))
+        t.observe(t.round, "B", view(2, "WIDE", safe = false))
+        assertEquals(Phase.RETRY, t.phase)
+        assertFalse(t.message.contains("tight"))
+        assertTrue(t.message.contains("wide"))
+    }
+    @Test fun bothCloseCanWidenOneCameraAndVerify() {
+        val t = TeamRound(2, "runner")
+        t.observe(t.round, "A", view(101, "CLOSE"))
+        t.observe(t.round, "B", view(9001, "CLOSE"))
+        assertEquals(Phase.ASSIGNED, t.phase)
+        assertEquals(listOf("A" to "CLOSE", "B" to "MEDIUM"), t.choices.map { it.camera to it.framing })
+        assertEquals(listOf("HOLD", "WIDEN_CURRENT"), t.choices.map { it.adjustment })
+        t.finishAssignments()
+        assertTrue(t.observe(t.round, "A", view(110, "CLOSE")))
+        assertTrue(t.observe(t.round, "B", view(9010, "MEDIUM")))
+        assertEquals(Phase.VERIFIED, t.phase)
+    }
+    @Test fun bothCloseWithoutRoomToWidenAsksForWiderCamera() {
+        val t = TeamRound(2, "runner")
+        t.observe(t.round, "A", view(1, "CLOSE", widen = false))
+        t.observe(t.round, "B", view(2, "CLOSE", widen = false))
+        assertEquals(Phase.RETRY, t.phase)
+        assertTrue(t.message.contains("Widen one camera"))
+        assertTrue(t.message.startsWith("Both views are tight"))
+    }
+    @Test fun failureWordingFollowsObservedFramingAndCrewSize() {
+        assertTrue(CoverageAllocator.unavailableMessage(listOf("MEDIUM", "MEDIUM")).contains("room to widen"))
+        assertTrue(CoverageAllocator.unavailableMessage(listOf("CLOSE", "CLOSE", "CLOSE")).startsWith("All views"))
     }
 }

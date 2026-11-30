@@ -51,7 +51,9 @@ internal class TeamRound(size: Int, val subject: String, val run: String = UUID.
         choices = try {
             CoverageAllocator.assign(views.mapValues { CoverageObservation(it.value.framing, it.value.tighten) },
                 widenCameras = views.filterValues { it.widen }.keys)
-        } catch (_: CoverageUnavailable) { fail("Both views are tight. Widen one camera and check again."); return true }
+        } catch (_: CoverageUnavailable) {
+            fail(CoverageAllocator.unavailableMessage(views.values.map { it.framing })); return true
+        }
         initial.putAll(views)
         phase = Phase.ASSIGNED
         message = "Accept the framing on each phone, then mark it ready."

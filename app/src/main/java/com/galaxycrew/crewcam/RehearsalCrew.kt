@@ -7,7 +7,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Two crop windows on one source file. All messages stay in this process. */
-internal class RehearsalCrew(private val root: File, private val source: RehearsalSource) {
+internal class RehearsalCrew(
+    private val root: File,
+    private val source: RehearsalSource,
+    /** Fixed for the whole run: the starting and the later frames are analyzed the same way. */
+    val route: Route = Route.PRIVATE,
+) {
+    init {
+        require(route != Route.CLOUD)
+    }
+
     private val callbacks = mutableMapOf<String, CrewLinkCallbacks>()
     private val messages = ArrayDeque<Pair<String, String>>()
     private val events = JSONArray()
@@ -94,7 +103,7 @@ internal class RehearsalCrew(private val root: File, private val source: Rehears
         }
         val movie =
             withContext(Dispatchers.IO) {
-                source.frame(if (fresh) RehearsalSource.FRESH_US else RehearsalSource.INITIAL_US)
+                source.frame(if (fresh) source.freshUs else source.initialUs)
             }
         try {
             val aim = useReference?.let { ref ->
@@ -104,7 +113,10 @@ internal class RehearsalCrew(private val root: File, private val source: Rehears
                 LocatedReference(ref, result)
             }
             for ((id, room) in listOf("A" to lead, "B" to partner)) {
-                progress("Checking virtual " + id + " on this phone…")
+                progress(
+                    if (route == Route.PRIVATE) "Checking virtual " + id + " on this phone…"
+                    else "Checking virtual " + id + " (this phone first, cloud fallback allowed)…"
+                )
                 val crop = crops.getValue(id)
                 val view = movie.viewport(crop)
                 try {
@@ -126,6 +138,7 @@ internal class RehearsalCrew(private val root: File, private val source: Rehears
                             .put("input_height", view.height)
                             .put("input_argb_sha256", rawHash)
                             .put("round", room.round)
+                            .put("route", route.name)
                     inputs.put(record)
                     save()
                     val marker = aim?.let {
@@ -140,7 +153,7 @@ internal class RehearsalCrew(private val root: File, private val source: Rehears
                                 id,
                                 room.subject,
                                 Frame(view, movie.id, "video rehearsal"),
-                                Route.PRIVATE,
+                                route,
                                 projectedReference = marker,
                             )
                         }
@@ -148,7 +161,7 @@ internal class RehearsalCrew(private val root: File, private val source: Rehears
                     record
                         .put("framing", reading.framing)
                         .put("source", result.receipt.getString("source"))
-                        .put("model", result.receipt.optString("local_model"))
+                        .put("model", modelOf(result.receipt))
                         .put("sdk_ms", result.receipt.getLong("sdk_ms"))
                         .put("request", result.receipt.getString("request"))
                         .put("issue", reading.issue?.name ?: JSONObject.NULL)
@@ -236,7 +249,9 @@ internal class RehearsalCrew(private val root: File, private val source: Rehears
                 else -> .31f
             }
         val zoom = (target / maxOf(box.width, box.height)).coerceIn(.5f, 6f)
-        val next = current.scaledAround(box.x, box.y, zoom)
+        val next =
+            (if (goal == "CLOSE") current.closeOnUpright(box) else null)
+                ?: current.scaledAround(box.x, box.y, zoom)
         val projected =
             next.project(
                 UnitBox(
@@ -255,6 +270,12 @@ internal class RehearsalCrew(private val root: File, private val source: Rehears
         )
             return null
         return next
+    }
+
+    /** The model that answered: the on-device name, or the cloud response version. Never the text "null". */
+    private fun modelOf(receipt: JSONObject): String {
+        val key = if (receipt.getString("source") == "IN_CLOUD") "response_model" else "local_model"
+        return if (receipt.isNull(key)) "" else receipt.getString(key)
     }
 
     fun fail(note: String) {
@@ -311,6 +332,7 @@ internal class RehearsalCrew(private val root: File, private val source: Rehears
                     "input_origin",
                     if (source.generated) "generated Flow video" else "imported local video",
                 )
+                .put("analysis_route", route.name)
                 .put("source_sha256", source.digest)
                 .put("subject", lead.subject)
                 .put("transport", "in process")

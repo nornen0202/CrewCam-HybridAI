@@ -17,8 +17,8 @@ android {
         applicationId = "com.galaxycrew.crewcam.hybrid"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.0-hybrid"
+        versionCode = 9
+        versionName = "1.0.1-hybrid"
         testInstrumentationRunner = "com.galaxycrew.crewcam.CrewUiChecks"
     }
     buildFeatures { buildConfig = true }

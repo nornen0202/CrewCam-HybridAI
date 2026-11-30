@@ -23,4 +23,18 @@ class PlaybackGeometryTest {
             assertTrue(left.height <= height && left.width >= 156f)
         }
     }
+
+    @Test fun runnerAndSupporterCropsStayInsideBothScreensWithoutOverlap() {
+        // Runner crop is 316x356 and the fixed supporter crop is 1000x720 in the 1280x720 source.
+        for ((width, height) in listOf(386 to 500, 980 to 320)) {
+            val (left, right) = fitPlaybackViews(width, height, 6f, listOf(316 to 356, 1000 to 720), adjacent = true)
+            for (box in listOf(left, right)) {
+                assertTrue(box.x >= -.001f && box.x + box.width <= width + .001f)
+                assertTrue(box.y >= -.001f && box.y + box.height <= height + .001f)
+                assertTrue(box.width > 0f && box.height > 0f)
+            }
+            assertTrue(left.x + left.width <= right.x + .001f)
+            assertEquals(left.x + left.width + 6f, right.x, .001f)
+        }
+    }
 }

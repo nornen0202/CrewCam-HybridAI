@@ -8,6 +8,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -19,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
@@ -28,6 +30,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var room: Room
     private lateinit var inference: HybridInference
     private var work: Job? = null
+    private var checkSeconds = 0L
     private var route = Route.PRIVATE
     private var receipt = ""
     private var lastOriginal: Uri? = null
@@ -162,6 +165,18 @@ class MainActivity : ComponentActivity() {
         val cameraName = room.camera; val policy = route
         val ref=selection?.takeIf { it.subject==target }
         work = lifecycleScope.launch {
+            val self = coroutineContext[Job]
+            val started = SystemClock.elapsedRealtime()
+            checkSeconds = 0
+            // Only the button text changes each second; the status message is a live region and stays put.
+            val ticker = launch {
+                while (true) {
+                    delay(1000)
+                    if (work !== self) break
+                    checkSeconds = (SystemClock.elapsedRealtime() - started) / 1000
+                    ui.check.text = checkingLabel()
+                }
+            }
             try {
                 ui.check.isEnabled = false; ui.route.isEnabled = false
                 ui.message.text = "Checking a fresh camera frame…"
@@ -186,10 +201,15 @@ class MainActivity : ComponentActivity() {
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 if (room.run == run && room.round == round) room.failure(checkError(e))
-            } finally { if (work === coroutineContext[Job]) { work = null; render() } }
+            } finally {
+                ticker.cancel()
+                if (work === coroutineContext[Job]) { checkSeconds = 0; work = null; render() }
+            }
         }
         render()
     }
+
+    private fun checkingLabel() = if (checkSeconds > 0) "Checking… $checkSeconds s" else "Checking…"
 
     private fun dismissPicker() {
         picking?.cancel()
@@ -328,7 +348,7 @@ class MainActivity : ComponentActivity() {
         ).joinToString("    ")
         ui.totals.visibility = if (ui.totals.text.isBlank()) View.GONE else View.VISIBLE
         ui.check.text = when {
-            busy -> "Checking…"
+            busy -> checkingLabel()
             room.needsFrame -> "I see the subject · Check frame"
             choice != null && !room.accepted -> "Accept cue"
             room.accepted && !room.done -> "My shot is ready"

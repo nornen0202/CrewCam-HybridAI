@@ -25,7 +25,6 @@ internal object FirstFinishStudy {
     )
 
     val views = listOf(
-        PlaybackView("B · Applause") { width, height, _ -> window(width, height, 187f, 211f) },
         PlaybackView("A · Runner") { width, height, position ->
             val frame = (position * .024f).coerceIn(0f, 119f)
             val nextIndex = runner.indexOfFirst { it.frame >= frame }.coerceAtLeast(1)
@@ -34,12 +33,18 @@ internal object FirstFinishStudy {
             val portion = (frame - first.frame) / (next.frame - first.frame)
             window(width, height, first.x + (next.x - first.x) * portion, first.y + (next.y - first.y) * portion)
         },
+        PlaybackView("B · Runner + supporter") { width, height, _ -> fixed(width, height, 60f, 0f, 1060f, 720f) },
     )
 
-    private fun window(width: Int, height: Int, centerX: Float, centerY: Float): Rect {
+    /** A fixed region in 1280x720 source coordinates, scaled to the decoded frame. */
+    private fun fixed(width: Int, height: Int, left: Float, top: Float, right: Float, bottom: Float): Rect {
         fun x(value: Float) = (value * width / 1280f).roundToInt()
         fun y(value: Float) = (value * height / 720f).roundToInt()
-        return Rect(x(centerX - 158f), y(centerY - 178f), x(centerX + 158f), y(centerY + 178f))
+        return Rect(x(left), y(top), x(right), y(bottom))
+    }
+
+    private fun window(width: Int, height: Int, centerX: Float, centerY: Float): Rect {
+        return fixed(width, height, centerX - 158f, centerY - 178f, centerX + 158f, centerY + 178f)
     }
 }
 

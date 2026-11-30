@@ -18,8 +18,7 @@ internal class DirectionSheet(context: Context, private val style: CaptureStyle)
     val subject = EditText(context).apply {
         id = View.generateViewId()
         setSingleLine()
-        hint = "e.g. birthday cake"
-        setText("birthday cake")
+        hint = "e.g. the runner in the teal top"
         textSize = 17f
         setTextColor(style.text)
         setHintTextColor(style.muted)
