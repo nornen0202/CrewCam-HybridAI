@@ -6,7 +6,7 @@ Open the test-build link in the Devpost form. Join the **CrewCam Hackathon Judge
 
 ## Which device you need
 
-- **With a supported Gemini Nano model:** checks can run on the device. On a Galaxy S25 Ultra, each rehearsal check took 10 to 15 seconds in our tests. Availability depends on the device, its software and the installed model. [Supported devices](https://developers.google.com/ml-kit/genai)
+- **With a supported Gemini Nano model:** checks can run on the device. On a Galaxy S25 Ultra, each rehearsal check took about 8 to 15 seconds in our tests, including a run with no network. In the two-phone test, new checks took about 2 seconds on a Galaxy Z Fold8 and 18 seconds on the S25 Ultra. Availability depends on the device, its software and the installed model. [Supported devices](https://developers.google.com/ml-kit/genai)
 - **Without Gemini Nano:** run the rehearsal and live checks with **Allow cloud fallback**. This needs an internet connection. The rehearsal worked this way on a Galaxy Tab S7+. Numbered suggestions in a frozen photo always need a local model, but you can tap or drag to select instead.
 
 ## Start with one phone (about 2 minutes)

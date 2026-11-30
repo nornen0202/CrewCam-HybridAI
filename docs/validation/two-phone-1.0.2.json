@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-30",
+  "build": "1.0.2-hybrid (10)",
+  "apk_sha256": "7cde3a35ae6cc52bc277c1100a29976beeab427fa86129b40aeaa2b91d98874c",
+  "cameras": {
+    "A": "Galaxy Z Fold8 (SM-F971N), lead",
+    "B": "Galaxy S25 Ultra (SM-S938N), member"
+  },
+  "transport": "Nearby Connections",
+  "route": "On this phone on both phones, the default. Every source we captured was ON_DEVICE.",
+  "scene": "Google Flow clip on a PC monitor, paused near 0.25 s for the checks. Shown at 83% size in trials 4 and 5. Played while the trial 4 originals were recorded.",
+  "operation": "App controls operated over USB. Both phones were on mounts.",
+  "subject": "the runner in the teal top",
+  "source": "Values read from the app screens on both phones. App journals were not exported.",
+  "trials": [
+    {
+      "trial": 1,
+      "first": "A asked to hold, B asked to widen",
+      "b_zoom": "1.35x to 0.74x",
+      "result": "B could not complete the new check. Cause not confirmed."
+    },
+    {
+      "trial": 2,
+      "first": "B reported the subject near the frame edge",
+      "b_zoom": "1.35x",
+      "result": "Asked for another check before roles were assigned."
+    },
+    {
+      "trial": 3,
+      "first": "A asked to hold, B asked to widen",
+      "b_zoom": "1.48x to 0.81x (calculated)",
+      "result": "B could not complete the new check. Cause not confirmed."
+    },
+    {
+      "trial": 4,
+      "run": "703e70ad-9b99-4413-b2ee-c4d0e64d5f3f",
+      "fresh_round": "23fb3979-e449-43e4-bc73-da83ecd1fc74",
+      "first": "A asked to hold, B asked to widen",
+      "a_zoom": "2.46x",
+      "b_zoom": "1.82x to 1.0x",
+      "fresh": {
+        "A": {
+          "framing": "CLOSE",
+          "source": "ON_DEVICE",
+          "seconds": 2.1,
+          "sensor": 501268595251168
+        },
+        "B": {
+          "framing": "MEDIUM",
+          "source": "ON_DEVICE",
+          "seconds": 18.2,
+          "sensor": 8879044168211
+        }
+      },
+      "result": "Fresh views verified on both phones. Each saved an original.",
+      "originals_sha256": {
+        "A": "722b81e0419bb7a4132b223d930741eb62a2aca9356e96139318f72836e4e445",
+        "B": "8611cf979d02966192590bff677ad976b1fd6b4a48038a517881eb2f5081e7ce"
+      }
+    },
+    {
+      "trial": 5,
+      "run": "580657c6-bc72-4a23-a5bf-830774f3db90",
+      "fresh_round": "397a5abd-9851-4f9b-aa5b-2f0a7a1e6f18",
+      "control": "Same scene and starting zoom as trial 4. Both roles accepted. B zoom unchanged.",
+      "first": "A close, B close, both ON_DEVICE. A asked to hold, B asked to widen.",
+      "a_zoom": "2.46x",
+      "b_zoom": "1.82x throughout",
+      "fresh": {
+        "A": {
+          "framing": "CLOSE",
+          "source": "ON_DEVICE",
+          "seconds": 2.3,
+          "sensor": 501547919315752
+        },
+        "B": {
+          "framing": "CLOSE",
+          "source": "ON_DEVICE",
+          "seconds": 18.2,
+          "sensor": 9158891518211
+        }
+      },
+      "result": "Asked for another check."
+    }
+  ]
+}

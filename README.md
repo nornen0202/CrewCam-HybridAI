@@ -2,9 +2,9 @@
 
 **Two phones. One moment. Two useful shots.** CrewCam checks each phone's camera view before the moment happens, so people filming together don't come home with the same shot.
 
-![The one-phone rehearsal after a verified check: view A keeps the runner and the supporter, view B is close on the runner](docs/images/rehearsal-verified.jpg)
+![Frames from two phone recordings: camera A is close on the runner, and camera B includes the runner and the clapping supporter](docs/images/two-phone-originals.jpg)
 
-_The one-device rehearsal, shown in 1.0.1 on a tablet. Two virtual views of a generated race scene, after CrewCam suggested a closer view for B and checked new frames._
+_Frames from the two phones' originals after CrewCam 1.0.2 asked B to widen and verified both new views on device. The phones filmed a generated scene on a monitor. The images are cropped to remove the monitor's edges, and the recordings were not synchronized._
 
 **Why it matters:** people who film the same finish line, graduation or performance often all zoom in on the same person. With CrewCam, one camera can stay close while another keeps the scene around them. Each operator keeps their own original recording.
 
@@ -29,14 +29,17 @@ Firebase App Check protects the calls. Release builds use Play Integrity.
 
 ## What we tested
 
-The race-scene rehearsal was verified on both routes with the signed 1.0.2 build. Each device had one completed run that applied the suggestion. One extra tablet run was interrupted by the test automation and is not counted as a pass or a retry.
+**Two phones:** a Galaxy Z Fold8 and a Galaxy S25 Ultra started with close views of a runner on a monitor. CrewCam asked the S25 Ultra to widen. After it did, both phones verified the new views on device and saved their originals. In a matched control, B did not move and CrewCam asked for another check. These were trials 4 and 5 of five. Two earlier trials failed on the second phone's new check for an unknown reason, and one asked for another check before assigning roles. This is not a success rate.
+
+**One device, two virtual views:** the rehearsal was also verified in 1.0.2 on both routes. One extra tablet run was interrupted by the test automation and is not counted as a pass or a retry.
 
 | Device | Where the checks ran | Result | Time per check |
 | --- | --- | --- | --- |
 | Galaxy S25 Ultra, on-device only | `ON_DEVICE`, `nano-v4-fast` | Verified | 10.4–14.3 s |
+| Galaxy S25 Ultra, on-device only, **Wi-Fi and mobile data off** | `ON_DEVICE`, `nano-v4-fast` | Verified | 7.5–10.8 s |
 | Galaxy Tab S7+, no local model, cloud fallback allowed | `IN_CLOUD`, `gemini-3.5-flash-lite` | Verified | 2.0–5.0 s |
 
-In a 1.0.1 control on the tablet, keeping both views unchanged asked for another check. Each run used one device with two virtual views, not two cameras. [All runs and test records](docs/validation/README.md)
+In a 1.0.1 control on the tablet, keeping both views unchanged asked for another check. Each rehearsal used one device with two virtual views, not two cameras. [All trials and test records](docs/validation/README.md)
 
 ## Build and configure
 

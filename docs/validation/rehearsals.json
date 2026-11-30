@@ -755,6 +755,122 @@
           "frame_edge_cut": false
         }
       ]
+    },
+    {
+      "run": "2535b226-c67e-484f-a85f-2c18188731af",
+      "build": "1.0.2-hybrid",
+      "device": "SM-S938N",
+      "input_origin": "generated Flow video",
+      "analysis_route": "PRIVATE",
+      "source_sha256": "1682653b666f30846c4612691300484771f2fc6a72414788cfbcee81a9a621b9",
+      "subject": "the runner in the teal top",
+      "transport": "in process",
+      "branch": "apply suggested framing",
+      "result": "verified",
+      "message": "Fresh views match the assigned framing.",
+      "inputs": [
+        {
+          "stage": "initial",
+          "camera": "A",
+          "source_pts_us": 250000,
+          "source_frame_index": 6,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "ON_DEVICE",
+          "model": "nano-v4-fast",
+          "sdk_ms": 10831,
+          "input_argb_sha256": "2585b0e994ac55796c65f1057eacccde280651262c640dc02b9f8516dceba766",
+          "output_mode": "text",
+          "box_2d": [
+            113,
+            602,
+            856,
+            724
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "initial",
+          "camera": "B",
+          "source_pts_us": 250000,
+          "source_frame_index": 6,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "ON_DEVICE",
+          "model": "nano-v4-fast",
+          "sdk_ms": 9883,
+          "input_argb_sha256": "2585b0e994ac55796c65f1057eacccde280651262c640dc02b9f8516dceba766",
+          "output_mode": "text",
+          "box_2d": [
+            113,
+            602,
+            856,
+            724
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "fresh",
+          "camera": "A",
+          "source_pts_us": 750000,
+          "source_frame_index": 18,
+          "crop_xyxy_px": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "framing": "MEDIUM",
+          "source": "ON_DEVICE",
+          "model": "nano-v4-fast",
+          "sdk_ms": 7508,
+          "input_argb_sha256": "5341d86363a2f25b52446697c0f84de8a5adf2773058eb531b485eb331440044",
+          "output_mode": "text",
+          "box_2d": [
+            144,
+            613,
+            884,
+            725
+          ],
+          "frame_edge_cut": false
+        },
+        {
+          "stage": "fresh",
+          "camera": "B",
+          "source_pts_us": 750000,
+          "source_frame_index": 18,
+          "crop_xyxy_px": [
+            496,
+            50,
+            1201,
+            446
+          ],
+          "framing": "CLOSE",
+          "source": "ON_DEVICE",
+          "model": "nano-v4-fast",
+          "sdk_ms": 9730,
+          "input_argb_sha256": "fb11ccce1363d4bc8ea9c9a01797cd86c8d8717f4647e04c08bb8c6572623e9b",
+          "output_mode": "text",
+          "box_2d": [
+            144,
+            394,
+            1000,
+            655
+          ],
+          "frame_edge_cut": false
+        }
+      ],
+      "note": "Wi-Fi and mobile data were turned off for the run. A ping failed with \"Network is unreachable\" before and after the run. Both were then turned back on."
     }
   ]
 }

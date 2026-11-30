@@ -31,7 +31,13 @@ Gemini locates the subject. Tested Kotlin rules turn its size into wide, medium 
 
 ## What I tested
 
-I ran the race-scene rehearsal on both routes with the signed 1.0.2 build. On a Galaxy S25 Ultra set to on-device only, Gemini Nano completed all four checks in 10.4 to 14.3 seconds each. On a Galaxy Tab S7+ with no local model and cloud fallback allowed, Gemini in the cloud completed all four in 2.0 to 5.0 seconds each. Each completed run followed the suggestion and passed on new frames. View A included the runner and supporter, while view B was close on the runner.
+**Two phones.** A Galaxy Z Fold8 led a crew with a Galaxy S25 Ultra over Nearby Connections. Both started close on the same runner. CrewCam asked the Fold8 to hold and the S25 Ultra to widen. After the zoom changed from 1.82x to 1.0x, Gemini Nano checked new frames on both phones. The Fold8 stayed close, the S25 Ultra was now medium, and both phones showed **Fresh views verified**. The checks took about 2 seconds on the Fold8 and 18 seconds on the S25 Ultra. Each phone then saved an original. One is close on the runner. The other includes the runner and the supporter.
+
+I repeated the same starting setup and accepted both cues, but did not widen the second view. CrewCam asked for another check. These were trials 4 and 5 of five. In two earlier trials, the second phone did not complete its new check, and I have not confirmed why. In another, its subject was too close to the edge. The scene was a generated clip on a monitor, and I operated the phones over USB.
+
+**Offline.** With Wi-Fi and mobile data off, the S25 Ultra verified the one-phone rehearsal on device. Each check took 7.5 to 10.8 seconds.
+
+**Both inference routes.** I ran the race-scene rehearsal on both routes with the signed 1.0.2 build. On a Galaxy S25 Ultra set to on-device only, Gemini Nano completed all four checks in 10.4 to 14.3 seconds each. On a Galaxy Tab S7+ with no local model and cloud fallback allowed, Gemini in the cloud completed all four in 2.0 to 5.0 seconds each. Each completed run followed the suggestion and passed on new frames. View A included the runner and supporter, while view B was close on the runner.
 
 In a 1.0.1 control on the tablet, I kept both views unchanged and CrewCam asked for another check. Each run used one device with two virtual views. The records also include an interrupted tablet run. [Test records](https://github.com/nornen0202/CrewCam-HybridAI/blob/main/docs/validation/README.md)
 
