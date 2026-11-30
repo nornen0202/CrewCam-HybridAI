@@ -2,12 +2,15 @@ package com.galaxycrew.crewcam
 
 import android.app.Activity
 import android.app.Instrumentation
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Bundle
 import android.view.ContextThemeWrapper
 import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
 import java.io.File
 import org.json.JSONObject
 
@@ -24,7 +27,7 @@ class CrewUiChecks : Instrumentation() {
         val result = Bundle()
         val outcome = runCatching {
             runOnMainSync {
-                runCatching { exerciseRooms() }
+                runCatching { exerciseRooms() + "; " + exerciseDirectionSheet() }
                     .onSuccess { result.putString("checks", it) }
                     .onFailure { result.putString("error", it.toString()) }
             }
@@ -34,6 +37,56 @@ class CrewUiChecks : Instrumentation() {
             if (result.containsKey("error")) Activity.RESULT_CANCELED else Activity.RESULT_OK,
             result,
         )
+    }
+
+    private fun exerciseDirectionSheet(): String {
+        fun children(view: View): Sequence<View> = sequence {
+            yield(view)
+            if (view is ViewGroup) for (index in 0 until view.childCount) {
+                yieldAll(children(view.getChildAt(index)))
+            }
+        }
+        for ((widthDp, heightDp) in listOf(386 to 688, 980 to 450)) {
+            val configuration = Configuration(targetContext.resources.configuration).apply {
+                orientation = if (widthDp > heightDp) Configuration.ORIENTATION_LANDSCAPE
+                    else Configuration.ORIENTATION_PORTRAIT
+            }
+            val themed = ContextThemeWrapper(targetContext.createConfigurationContext(configuration), R.style.CrewCamTheme)
+            val density = themed.resources.displayMetrics.density
+            val width = (widthDp * density).toInt()
+            val height = (heightDp * density).toInt()
+            val screen = CaptureScreen(themed)
+            screen.setCameraAccess(true)
+            fun layout() {
+                screen.root.measure(
+                    View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+                )
+                screen.root.layout(0, 0, width, height)
+            }
+            layout()
+            check(screen.preview.width == width && screen.preview.height == height)
+            val action = children(screen.root).filterIsInstance<Button>().single { it.text == "Direction sheet" }
+            action.performClick()
+            layout()
+            check(screen.sheetOpen && screen.pick.visibility == View.VISIBLE)
+            check(screen.preview.width in 1..width && screen.preview.height in 1..height)
+            check(screen.preview.width < width || screen.preview.height < height)
+            check(screen.captureWidth == width && screen.captureHeight == height)
+            screen.subject.setText("orange race bib")
+            children(screen.root).single { it.contentDescription == "Collapse direction sheet" }.performClick()
+            layout()
+            check(!screen.sheetOpen && screen.preview.width == width && screen.preview.height == height)
+            action.performClick()
+            layout()
+            check(screen.subject.text.toString() == "orange race bib")
+            check(screen.record.width >= 48 * density && screen.record.height >= 48 * density)
+            screen.setRecording(true)
+            check(screen.record.contentDescription == "Stop recording")
+            screen.setRecording(false)
+            check(screen.record.contentDescription == "Record original")
+        }
+        return "PASS: native portrait and landscape sheet transitions, camera crop size, subject state, record semantics"
     }
 
     private fun exerciseRooms(): String {

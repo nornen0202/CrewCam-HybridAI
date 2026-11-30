@@ -82,7 +82,12 @@ private constructor(
     private val media: MediaMetadataRetriever,
 ) {
     val generated
-        get() = digest == FLOW_SHA
+        get() = BuiltIn.entries.any { it.digest == digest }
+
+    enum class BuiltIn(val asset: String, val digest: String) {
+        BIRTHDAY("first-birthday.mp4", FLOW_SHA),
+        FIRST_FINISH("first-finish.mp4", "1682653b666f30846c4612691300484771f2fc6a72414788cfbcee81a9a621b9"),
+    }
 
     @Synchronized
     fun frame(requestedUs: Long): MovieFrame {
@@ -99,11 +104,11 @@ private constructor(
         const val INITIAL_US = 500_000L
         const val FRESH_US = 1_500_000L
 
-        fun open(context: Context, uri: Uri? = null): RehearsalSource? {
+        fun open(context: Context, uri: Uri? = null, builtIn: BuiltIn = BuiltIn.BIRTHDAY): RehearsalSource? {
             val input =
                 if (uri == null)
                     try {
-                        context.assets.open("rehearsal/first-birthday.mp4")
+                        context.assets.open("rehearsal/" + builtIn.asset)
                     } catch (_: java.io.FileNotFoundException) {
                         return null
                     }
@@ -152,7 +157,7 @@ private constructor(
                 }
                 retriever.setDataSource(dest.path)
                 val digest = hex(hash.digest())
-                if (uri == null) require(digest == FLOW_SHA)
+                if (uri == null) require(digest == builtIn.digest)
                 success = true
                 return RehearsalSource(dest, digest, times.distinct().sorted(), retriever)
             } finally {

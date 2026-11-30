@@ -1,6 +1,7 @@
 package com.galaxycrew.crewcam
 
 import android.app.AlertDialog
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
@@ -99,6 +100,9 @@ class RehearsalActivity : ComponentActivity() {
     private val importClip by lazy {
         button("Open local video") { chooseFile.launch(arrayOf("video/*")) }
     }
+    private val firstFinish by lazy {
+        button("First Finish framing study") { startActivity(Intent(this, FirstFinishActivity::class.java)) }
+    }
     private val chooseFile =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) load(uri)
@@ -152,6 +156,7 @@ class RehearsalActivity : ComponentActivity() {
         contents.addView(board)
         contents.addView(row(details, restart))
         contents.addView(row(play, importClip))
+        contents.addView(firstFinish)
         if (android.os.Build.VERSION.SDK_INT >= 30)
             root.setOnApplyWindowInsetsListener { v, ins ->
                 val b =
@@ -402,7 +407,9 @@ class RehearsalActivity : ComponentActivity() {
         visible(details, step in listOf(Step.PLAN, Step.READY, Step.RESULT))
         visible(restart, step in listOf(Step.PLAN, Step.READY, Step.RESULT))
         visible(play, source != null && step !in listOf(Step.CHECKING, Step.PREPARING, Step.EMPTY))
-        visible(importClip, step == Step.EMPTY)
+        val canSwitchClips = step != Step.CHECKING && step != Step.PREPARING
+        visible(importClip, canSwitchClips)
+        visible(firstFinish, canSwitchClips)
         visible(board, crew != null)
         crew?.let { board.show(it.lead, virtual = true) }
     }

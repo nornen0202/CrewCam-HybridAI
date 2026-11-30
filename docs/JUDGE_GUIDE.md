@@ -1,32 +1,30 @@
-# Try CrewCam
+# Try CrewCam on Android
 
-**Open the test-build link in the Devpost judging form and look for `CrewCam Hybrid 0.5-hybrid (7)`.** Join the CrewCam Hackathon Judges group with a Google account you can access on Android. Open the Firebase email for version 0.5 on that device and select **Download the latest build**. The signed APK's SHA-256 is `405a45b6b96907d6c610b78e6971971ac99cc6d7ca40431e140ab7d26e463300`. The November 19 fresh-install checks below apply to the earlier 0.1 release. [Build record for 0.5](validation/2026-11-29/final-candidate.md)
+Open the test-build link in the Devpost judging form. Join the **CrewCam Hackathon Judges** group with a Google account you can access on Android. Open the Firebase release email on that device and use **Download the latest build**. The package name is `com.galaxycrew.crewcam.hybrid`.
 
-On **0.5**, start with **Try the rehearsal** on the initial camera-permission screen, or **Settings → Try the rehearsal** once the camera is enabled. A single supported phone can follow the framing and recheck workflow on a local movie. **Settings → Sample checks** runs the generated orange-ball comparison. For a real two-phone take, use **Crew setup** on both devices. Choose **Lead a crew** and **Join a crew**, select two phones, then pair. Keep the subject and side controls in view while the primary button advances through the round. The round record button saves a silent original on that phone. Open **Settings → Play last original** to view it.
+The owner's signed **1.0-hybrid (8)** review APK has SHA-256 `3b3fd1bd930fd23713b3460bc31141370fcb485d2f51c9823f12370a2d0ec512`. The Firebase invitation still offers **0.5-hybrid (7)** pending approval of the new release. First Finish and the two camera layouts described here are in build 8.
 
-## First distributed build
+## See the two shots on one device
 
-Start with a phone supported by the Android Firebase AI Logic on-device SDK. Install the signed CrewCam build from the testing link supplied to judges. The release uses Play Integrity and was verified on a fresh S25 Ultra installation. The APK SHA-256 is `894103dee59343f92f7942e97e60829692ffab8903e544d30726b1a9ceb24579`. Source builders using the debug provider must privately register their own installation token. [Hardware and actual measurements](validation/2026-11-19/README.md) · [Supported devices](https://developers.google.com/ml-kit/genai) · [Firebase App Check](https://firebase.google.com/docs/app-check/android/play-integrity-provider)
+In **1.0-hybrid (8)** open **Settings → First Finish framing study**, or use **Try the rehearsal → First Finish framing study** from the permission screen. Press **Play both views**. Watch the runner raise her fist in one view while the supporter claps in the other. Both are authored crops of the same generated film, played at the same clock time. This study needs no camera permission, second device or model download.
 
-The first judging download was version 0.1. Photo selection, checked-photo cards and local-video rehearsal arrived in 0.2. Starting in 0.3, **Select in photo** requests numbered boxes through Firebase AI Logic on the phone. You can also tap or drag a reference immediately. The picker stays on device even when you allow cloud fallback for a subsequent framing check.
+If **Check starting views** in the AI rehearsal reports that the local model is unavailable, return to **Settings → First Finish framing study → Play both views**. On our Galaxy Tab S7+ this played the entire scene and let us replay it.
 
-## A one-minute sample
+Use an Android phone that supports the on-device GenAI SDK. On-device availability depends on its installed model. **On this phone** is the default. For a staged subject, an operator can tap the route control and choose **Allow cloud fallback**. Check the source under the result to see where analysis ran. [Supported devices](https://developers.google.com/ml-kit/genai)
 
-Open **Sample checks**. The test input is a drawing made on your phone. Choose **On-device sample** to request a strictly local response. Under **Model setup and other checks**, **Check preview model availability** shows the categories that Firebase can see. **Prepare local model** starts a download if AICore reports a downloadable model. The preview requires the official enrollment process and Wi-Fi on supported devices. A successful result identifies the source as **ON DEVICE**. [AICore preview](https://developers.google.com/ml-kit/genai/aicore-dev-preview)
+## Film with two phones
 
-Select **Local-first sample**. Read the source beneath the picture. **Cloud sample** requests cloud explicitly. **Stable-model fallback sample** selects the stable on-device model category with the same single image. If stable is unavailable on your phone, the SDK can automatically use the cloud. The response identifies the actual source. Three additional cloud fixtures check a medium-size ball, a close ball and an empty table. They have known intended results.
+1. Allow camera access on both phones. Open crew setup from the camera identity control. On A choose **Lead a crew → 2 phones → Open crew**. On B choose **Join a crew → 2 phones → Find crew**. Allow Nearby permissions and confirm the matching digits.
+2. Aim both cameras at the same subject. Name it on A and tap **Check team framing**. On B tap **I see the subject · Check frame** and confirm the subject. Each phone checks its own view. If the app asks for a wider view or reports that it could not locate the subject, adjust the framing and start another check.
+3. If the app assigns shots, tap **Accept framing** on each phone, adjust as directed and tap **My shot is ready**. On A tap **Verify fresh views** and confirm the follow-up on B. The app reports whether the fresh views meet the assigned framing.
+4. Use **Record original** and **Stop recording** on each phone. Open **Settings → Play last original** to view the silent MP4 saved by that phone. Each recording uses its camera’s own clock.
 
-## Film a live subject
+If the pair disconnects, open **Crew setup** again and start a new round after pairing. A member can enable **Crew photo on** to share a reduced image of its current check with the lead. Nearby photo sharing and cloud fallback have separate controls.
 
-Close Sample checks, allow camera access and point the rear camera at a non-personal prop. Type a precise subject, then tap **Check my frame**. For a public or staged subject, tap **On this phone → Allow cloud fallback** if cloud use is appropriate. A result shows the framing, the SDK's actual source and the request time. **Record original → Stop recording → Play last original** opens the separately saved silent video.
+## Try one phone
 
-## Pair the cameras
+For a solo live shot, allow the camera, name a subject and tap **Check my frame**. To set a reference, **Select in photo** freezes the view. Tap a candidate or drag around a detail, then choose **Use selection**. The next check looks for the reference in a new full frame.
 
-On version 0.2 use **Select in photo** to freeze a real camera frame, tap a candidate or drag around the subject, then confirm. The app uses the selected appearance when it checks a subsequent full frame. The lead can compare the latest check views if a member enables **Crew photo on**. The default sends only observational metadata. This setting is independent of cloud analysis. For a local-file run on one phone, use **Try the rehearsal**. [Rehearsal instructions](REHEARSAL.md)
+**Try the rehearsal** is available from the initial permission screen or **Settings**. It uses two virtual crops of a local movie on one phone to practise applying and rechecking a framing suggestion.
 
-1. On camera A choose **Crew setup → Lead a crew → 2 phones**. On camera B choose **Crew setup → Join a crew → 2 phones**. Allow Nearby permissions and confirm the same pairing digits.
-2. Aim both cameras at the same prop. Enter its description on A. Start **Check team framing** and have B confirm what it sees. Each phone makes its own inference request and chooses its own cloud policy.
-3. Read the suggestions. Accept on each phone. Adjust only as requested, then mark **My shot is ready** on each phone. On A tap **Verify fresh views** and confirm the follow-up on B.
-4. Record the moment on both phones, stop each original, then play each file. The app checks the framing before recording. It does not synchronize shutters. Previous single-phone results and generated checks are indexed separately in the validation report.
-
-If a connection drops, pair again and start a new check. If the subject is uncertain, reframe so its extent is visible and retry. For an unavailable local model, check the preview categories and AICore first. A strict local request keeps the frame on the phone.
+[First Finish recordings and the separate race-bib checks on 0.5](../README.md#what-we-tested-on-05) · [Source build instructions](../README.md#build-and-configure)

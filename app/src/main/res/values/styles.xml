@@ -1,9 +1,9 @@
 <resources>
     <style name="CrewCamTheme" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:colorAccent">#A7F2CC</item>
-        <item name="android:windowBackground">#0F1518</item>
-        <item name="android:statusBarColor">#0F1518</item>
-        <item name="android:navigationBarColor">#0F1518</item>
+        <item name="android:colorAccent">#BCEACF</item>
+        <item name="android:windowBackground">#121B19</item>
+        <item name="android:statusBarColor">#121B19</item>
+        <item name="android:navigationBarColor">#121B19</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

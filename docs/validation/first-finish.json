@@ -1,0 +1,40 @@
+{
+  "subject": "Runner’s race bib in a staged Google Flow scene played on a Galaxy Tab",
+  "apk": {
+    "version": "0.5-hybrid (7)",
+    "sha256": "405a45b6b96907d6c610b78e6971971ac99cc6d7ca40431e140ab7d26e463300"
+  },
+  "cameras": {
+    "A": "Galaxy S25 Ultra (SM-S938N)",
+    "B": "Galaxy Z Fold8 (SM-F971N)"
+  },
+  "crew_transport": "Nearby Connections",
+  "operator": "Normal app controls via USB/ADB from Windows",
+  "checks": [
+    {
+      "run": "f62c7293-61f2-4c27-ac26-b2880e610b25",
+      "round": "32cd2ac9-0667-469d-8a90-361257ccd8bc",
+      "result": "RETRY",
+      "sources_by_camera": {
+        "A": "ON_DEVICE",
+        "B": "ON_DEVICE"
+      },
+      "visible_result": "Both views were tight. Widen one view and check again.",
+      "native_screenrecord_sha256": {
+        "A": "a08a1253ac1755b5dad9ee99c38562e8546e346911df9a528c717f27500ed1c6",
+        "B": "93ec3e306d24b53d7ade86a57ffd66a8e991e23cadf51dc59a7e12a80210c49c"
+      }
+    },
+    {
+      "run": "ddd7e9c1-c67b-46ba-996e-7e2bd127f632",
+      "round": "16f51eff-17fe-4dde-8f8b-4909b28feeaa",
+      "result": "RETRY",
+      "observed": "Lead zooms out and starts a new initial check. Camera B reports subject missing.",
+      "scope": "The Fold8 recording has a dark preview by subject confirmation. It does not establish that the bib was visible to Camera B at analysis.",
+      "native_b_screenrecord_sha256": "8df0d9c5db04409310806e76974a5682bbe91e6ba330df9edf6063c2d61be7f8"
+    }
+  ],
+  "acceptances": 0,
+  "fresh_verdicts_after_role_acceptance": 0,
+  "interpretation": "The second attempt started a new round. A matched keep-versus-widen result was not obtained for the bib. The two authored views in the 1.0 shot study play on one device."
+}

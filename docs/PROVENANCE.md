@@ -1,18 +1,26 @@
 # Source and asset provenance
 
-The individual entrant dates the Firebase contest project to November 17, 2026. An earlier cooperative-filming prototype had a repository by November 12 and an Android source import on November 13. This entry reuses the components listed below.
+The Firebase contest entry began on November 17, 2026. The individual entrant’s earlier CrewCam prototype had a repository by November 12 and an Android source import on November 13. This entry uses a separate Android package and repository.
 
-| Origin | What the entry uses |
+| Origin | Contribution to the entry |
 | --- | --- |
-| CrewCam 055 | Visible subject extent and framing deadbands, allocation with minimum adjustment, Nearby star topology, paired camera identity, and Gradle wrapper. The extracted connection code has a dedicated service ID and English status text. |
-| New entry | A separate Android package, distributed Firebase inference on each camera, per-request route/source receipts, individual cloud opt-in, generated sample and App Check checks, English capture UI, and a fresh-frame crew state machine. |
-| Dependencies | Google Firebase Android SDKs, Google Play services Nearby, AndroidX CameraX, Kotlin, Gradle and Android build tools. Dependencies retain their respective licenses. |
-| Fixture | The app draws a ball on a table with Android Canvas from code in SampleCheck. Its known size is available for a framing check. No personal image or external stock visual is required. |
+| Earlier CrewCam prototype | Subject-extent thresholds, angle allocation, Nearby pairing topology and camera identities, and the Gradle wrapper. The connection code uses a dedicated service ID. |
+| Firebase contest work | Firebase AI Logic inference on each camera, per-phone cloud consent, receipts for the actual inference source, App Check, on-device photo reference selection, the camera interface, and the crew’s fresh-frame verification workflow. |
 
-The old 055 take used Galaxy Z Fold8 SM-F971N and S25 Ultra SM-S938N with Nearby, phone-local Gemma and USB production control. Both cameras filmed generated content played on another screen. That result belongs to the prior app and backend. Only evidence collected on the new APK can support a Firebase claim. The bounds support up to eight roles in policy; hardware trials must state the actual number of devices.
+## First Finish
 
-The entrant confirmed the right to publish these components under Apache-2.0. This repository starts a separate Git history. Device configuration, signing material, development tokens, camera originals and unedited phone recordings are stored outside this source repository.
+The entrant created a five-second film of a fictional finish line in Google Flow. In the First Finish study, both virtual views use the same source frame. An authored crop follows the runner and another holds the supporter and both clapping hands. The source is 1280 × 720 at 24 fps. Its SHA-256 is `1682653b666f30846c4612691300484771f2fc6a72414788cfbcee81a9a621b9`.
 
-Version 0.2 draws on the original SubjectPicker, DirectorInputStrip and DirectorPlanCards interaction designs. Its Android Views implementation binds selections to later full-frame Firebase input, makes Nearby photo sharing optional and displays evidence from the current round. The local rehearsal uses a supplied generated first-birthday video, with two crop windows feeding real on-device Firebase requests. The original movie and locally produced demo edits are excluded from public Git.
+The live race-bib test used a Galaxy S25 Ultra and a Galaxy Z Fold8 pointed at a Galaxy Tab that played the staged scene. Its two initial checks produced retries. The test used the signed 0.5 build. [Hardware test records](../README.md#what-we-tested-on-05)
 
-The November 29 review film was edited from original app captures, the entrant's camera recordings and two generated Google Flow scenes. The graduation take used a synthetic family image and shows an actor holding a red diploma. The running scene depicts a fictional neighborhood race without an event sponsor. Both scenes were produced in the entrant's Flow projects. The Galaxy Tab replayed the files for two physical rear cameras. The film labels generated scenes and separate tests. The public source checkout can import a local video and draw the sample fixture without these production assets. [Google Flow output terms](https://support.google.com/flow/answer/16353333?hl=en)
+The camera interface uses the entrant’s editable viewfinder and direction-sheet layouts. The implementation renders Android controls over live CameraX input. The design file contains a still preview for comparing layouts. [Editable camera designs](https://www.figma.com/design/uyO3qSe1tKZZNoQTAKofuT)
+
+The demo score, “After the Line”, was composed and synthesized for this edit from oscillators and percussion envelopes. The edit uses English titles and subtitles. Its score contains no sampled performance or recorded crowd audio. Segoe UI, Georgia and Consolas appear as rasterized text in the video or stills. Font files are not embedded. [Microsoft’s guidance on video captions and graphics](https://learn.microsoft.com/en-us/typography/fonts/font-faq)
+
+## Android rehearsal
+
+The signed 0.5 build includes a locally supplied, generated first-birthday clip for the one-phone rehearsal. It feeds two virtual crops from the same local movie into the framing workflow. Source builders can import a local MP4 through Android’s document picker. The bundled movie stays outside Git.
+
+## Licenses
+
+The entrant recorded the right to publish the inherited components under Apache-2.0. The repository’s Apache-2.0 license covers its source. Firebase Android SDKs, Google Play services Nearby, AndroidX CameraX, Kotlin, Gradle and Android build tools retain their respective licenses. The Flow scene, rehearsal movie and camera originals are separate assets. Device configuration, signing material and development tokens stay outside public Git. [Apache-2.0 license](../LICENSE)

@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
+import android.util.Rational
 import android.view.OrientationEventListener
 import android.view.Surface
 import androidx.camera.core.Camera
@@ -19,6 +20,7 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.core.UseCaseGroup
 import androidx.camera.core.UseCase
+import androidx.camera.core.ViewPort
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.*
 import androidx.camera.view.PreviewView
@@ -36,6 +38,8 @@ internal data class Original(val run: String, val name: String, val uri: Uri,
 internal class PhoneCamera(private val context: Context, private val owner: LifecycleOwner,
                           val preview: PreviewView, private val note: (String) -> Unit,
                           private val viewportChanged: () -> Unit,
+                          private val captureSize: () -> Pair<Int, Int>,
+                          private val zoomChanged: (Float, Boolean, Boolean) -> Unit,
                           private val finished: (Original?) -> Unit) {
     private data class Viewport(val width: Int, val height: Int, val display: Int, val rotation: Int)
     private val main = ContextCompat.getMainExecutor(context)
@@ -73,7 +77,7 @@ internal class PhoneCamera(private val context: Context, private val owner: Life
 
     init {
         preview.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-        preview.scaleType = PreviewView.ScaleType.FILL_CENTER
+        preview.scaleType = PreviewView.ScaleType.FIT_CENTER
         preview.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) updateViewport()
         }
@@ -135,15 +139,19 @@ internal class PhoneCamera(private val context: Context, private val owner: Life
 
     private fun currentViewport(): Viewport? {
         val display = preview.display ?: return null
-        if (preview.width == 0 || preview.height == 0) return null
-        return Viewport(preview.width, preview.height, display.displayId, display.rotation)
+        val (width, height) = captureSize()
+        if (width == 0 || height == 0) return null
+        return Viewport(width, height, display.displayId, display.rotation)
     }
 
     private fun refreshViewport() {
         val target = currentViewport() ?: return
         if (target == requestedViewport) return
         if (isRecording) { refreshAfterRecording = true; return }
-        val viewport = preview.viewPort ?: return
+        @android.annotation.SuppressLint("WrongConstant") val viewport = ViewPort.Builder(Rational(target.width, target.height), target.rotation)
+            .setScaleType(ViewPort.FILL_CENTER)
+            .setLayoutDirection(preview.layoutDirection) // View supplies the resolved LTR or RTL direction.
+            .build()
         if (requestedViewport != null) viewportChanged()
         requestedViewport = target
         activeViewport = null
@@ -159,7 +167,11 @@ internal class PhoneCamera(private val context: Context, private val owner: Life
                         return@addListener
                     }
                     val zoom = camera?.cameraInfo?.zoomState?.value?.zoomRatio
-                    if (bound.isNotEmpty()) { provider.unbind(*bound.toTypedArray()); camera = null; video = null; bound = emptyList() }
+                    if (bound.isNotEmpty()) {
+                        camera?.cameraInfo?.zoomState?.removeObservers(owner)
+                        provider.unbind(*bound.toTypedArray())
+                        camera = null; video = null; bound = emptyList()
+                    }
                     val live = Preview.Builder().setTargetRotation(target.rotation).build()
                     live.setSurfaceProvider(preview.surfaceProvider)
                     val recorder = Recorder.Builder().setQualitySelector(QualitySelector.fromOrderedList(
@@ -170,8 +182,13 @@ internal class PhoneCamera(private val context: Context, private val owner: Life
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
                     analyzer.setAnalyzer(main, ::onImage)
                     val group = UseCaseGroup.Builder().setViewPort(viewport).addUseCase(live).addUseCase(capture).addUseCase(analyzer)
-                    camera = provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, group.build())
-                    if (zoom != null) camera?.cameraControl?.setZoomRatio(zoom)
+                    val liveCamera = provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, group.build())
+                    camera = liveCamera
+                    if (zoom != null) liveCamera.cameraControl.setZoomRatio(zoom)
+                    liveCamera.cameraInfo.zoomState.observe(owner) { state ->
+                        zoomChanged(state.zoomRatio, state.zoomRatio > state.minZoomRatio + .001f,
+                            state.zoomRatio < state.maxZoomRatio - .001f)
+                    }
                     bound = listOf(live, capture, analyzer)
                     video = capture
                     activeViewport = target

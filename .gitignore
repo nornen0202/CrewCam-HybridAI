@@ -4,6 +4,10 @@
 **/build/
 .private/
 delivery/
+# Historical experiment receipts retained locally for internal review.
+docs/validation/2026-11-19/
+docs/validation/2026-11-28/
+docs/validation/2026-11-29/
 app/src/main/assets/rehearsal/first-birthday.mp4
 local.properties
 **/google-services.json
