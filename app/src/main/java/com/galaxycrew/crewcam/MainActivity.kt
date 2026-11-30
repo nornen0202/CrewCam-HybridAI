@@ -8,9 +8,11 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
@@ -18,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
@@ -27,6 +30,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var room: Room
     private lateinit var inference: HybridInference
     private var work: Job? = null
+    private var checkSeconds = 0L
     private var route = Route.PRIVATE
     private var receipt = ""
     private var lastOriginal: Uri? = null
@@ -68,16 +72,40 @@ class MainActivity : ComponentActivity() {
                 .setNegativeButton("Reject") { _, _ -> reply(false) }
                 .setOnCancelListener { reply(false) }.show()
         }
-        camera = PhoneCamera(this, this, ui.preview, { ui.message.text = it; ui.setRecording(camera.isRecording) }, ::invalidateViewport) { original ->
+        val collapse = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() = ui.setSheetOpen(false)
+        }
+        onBackPressedDispatcher.addCallback(this, collapse)
+        ui.onSheetChanged = { open ->
+            collapse.isEnabled = open
+            render()
+        }
+        ui.setSheetOpen(savedInstanceState?.getBoolean("direction_sheet") == true)
+        camera = PhoneCamera(this, this, ui.preview, { ui.message.text = it; ui.setRecording(camera.isRecording) },
+            ::invalidateViewport, { ui.captureWidth to ui.captureHeight }, ui::setZoom) { original ->
             if (original != null) { lastOriginal = original.uri; savedFile = original.name; room.saved(original) }
             render()
         }
         ui.team.setOnClickListener { chooseCrew() }
         ui.settings.setOnClickListener { ui.showSettings() }
-        ui.rehearsal.setOnClickListener { ui.closeSettings(); startActivity(Intent(this,RehearsalActivity::class.java)) }
+        ui.firstFinish.setOnClickListener {
+            ui.closeSettings()
+            startActivity(Intent(this, FirstFinishActivity::class.java))
+        }
+        ui.rehearsal.setOnClickListener {
+            if (work?.isActive != true && !camera.isRecording) {
+                ui.closeSettings()
+                startActivity(Intent(this, RehearsalActivity::class.java))
+            }
+        }
         ui.enableCamera.setOnClickListener { permissions.launch(arrayOf(Manifest.permission.CAMERA)) }
         ui.route.setOnClickListener { chooseRoute() }
-        ui.sample.setOnClickListener { ui.closeSettings(); startActivity(Intent(this, SampleActivity::class.java)) }
+        ui.sample.setOnClickListener {
+            if (work?.isActive != true && !camera.isRecording) {
+                ui.closeSettings()
+                startActivity(Intent(this, SampleActivity::class.java))
+            }
+        }
         ui.zoomIn.setOnClickListener { camera.zoom(1.35f) }
         ui.zoomOut.setOnClickListener { camera.zoom(1 / 1.35f) }
         ui.pick.setOnClickListener { selectPhoto() }
@@ -93,7 +121,7 @@ class MainActivity : ComponentActivity() {
                 .setPositiveButton("Close",null).show()
         }
         ui.decline.setOnClickListener { room.failure("This camera stopped the framing check. Start a new check when the crew is ready.") }
-        ui.check.setOnClickListener { action() }
+        ui.check.setOnClickListener { ui.finishEditing(); action() }
         ui.record.setOnClickListener {
             runCatching { camera.record(room.run, room.camera) }.onFailure { ui.message.text = "Could not open a recording." }
             render()
@@ -127,7 +155,7 @@ class MainActivity : ComponentActivity() {
         }
         if (room.camera == "A" && !camera.isRecording) {
             val subject = ui.subject.text.toString().trim()
-            if (subject.isBlank()) { ui.subject.error = "Enter a visible subject."; return }
+            if (subject.isBlank()) { ui.showSubjectError("Enter a visible subject."); return }
             room.begin(subject); observe()
         }
     }
@@ -137,6 +165,18 @@ class MainActivity : ComponentActivity() {
         val cameraName = room.camera; val policy = route
         val ref=selection?.takeIf { it.subject==target }
         work = lifecycleScope.launch {
+            val self = coroutineContext[Job]
+            val started = SystemClock.elapsedRealtime()
+            checkSeconds = 0
+            // Only the button text changes each second; the status message is a live region and stays put.
+            val ticker = launch {
+                while (true) {
+                    delay(1000)
+                    if (work !== self) break
+                    checkSeconds = (SystemClock.elapsedRealtime() - started) / 1000
+                    ui.check.text = checkingLabel()
+                }
+            }
             try {
                 ui.check.isEnabled = false; ui.route.isEnabled = false
                 ui.message.text = "Checking a fresh camera frame…"
@@ -161,10 +201,15 @@ class MainActivity : ComponentActivity() {
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 if (room.run == run && room.round == round) room.failure(checkError(e))
-            } finally { if (work === coroutineContext[Job]) { work = null; render() } }
+            } finally {
+                ticker.cancel()
+                if (work === coroutineContext[Job]) { checkSeconds = 0; work = null; render() }
+            }
         }
         render()
     }
+
+    private fun checkingLabel() = if (checkSeconds > 0) "Checking… $checkSeconds s" else "Checking…"
 
     private fun dismissPicker() {
         picking?.cancel()
@@ -182,7 +227,7 @@ class MainActivity : ComponentActivity() {
         if(!granted(Manifest.permission.CAMERA)) { permissions.launch(arrayOf(Manifest.permission.CAMERA)); return }
         fun currentSubject() = (if (room.camera == "A") ui.subject.text.toString() else room.subject).trim()
         val name = currentSubject()
-        if(name.isBlank()) { ui.subject.error="Name the subject first."; return }
+        if(name.isBlank()) { ui.showSubjectError("Name the subject first."); return }
         picking=lifecycleScope.launch {
             try {
                 val frame = camera.nextFrame()
@@ -232,6 +277,7 @@ class MainActivity : ComponentActivity() {
         val cameraAllowed = granted(Manifest.permission.CAMERA)
         ui.setCameraAccess(cameraAllowed)
         ui.rehearsal.isEnabled=!busy && !camera.isRecording
+        ui.firstFinish.isEnabled = !busy && !camera.isRecording
         val host = room.camera == "A"
         val name=(if(host) ui.subject.text.toString() else room.subject).trim()
         val ref=selection?.takeIf { it.subject==name }
@@ -254,12 +300,7 @@ class MainActivity : ComponentActivity() {
         val choice = room.offer
         val team = room.leader
         val canVerify = team?.let { it.phase == Phase.ASSIGNED && it.done == it.cameras.toSet() } == true
-        ui.frameLabel.text = when {
-            room.size == 1 -> "Solo camera"
-            room.connected -> "Camera ${room.camera} · Nearby"
-            else -> "Camera ${room.camera} · Connecting"
-        }
-        ui.team.text = if (room.size == 1) "Crew setup" else "Crew · " + room.size
+        ui.setCrew(room.camera, room.size, room.connected)
         ui.subject.isEnabled = host && !busy && !camera.isRecording && team?.phase !in setOf(Phase.OBSERVE,Phase.ASSIGNED,Phase.RECHECK)
         if (!host && room.subject.isNotBlank() && ui.subject.text.toString() != room.subject) ui.subject.setText(room.subject)
         ui.route.text = route.title
@@ -270,7 +311,11 @@ class MainActivity : ComponentActivity() {
             room.lastVerdict == true -> "Fresh views verified"
             room.lastVerdict == false -> "Crew needs another check"
             room.needsFrame -> if (room.freshRequest) "Fresh view requested" else "Framing check requested"
-            choice != null && !room.done -> "Your framing assignment"
+            choice != null && !room.done -> when (choice.adjustment) {
+                "WIDEN_CURRENT" -> "Widen your shot"
+                "TIGHTEN_CURRENT" -> "Tighten your shot"
+                else -> "Hold your shot"
+            }
             room.done -> "Ready for fresh check"
             room.size > 1 && !room.connected -> "Connecting the crew"
             room.size > 1 -> "Crew connected"
@@ -279,13 +324,21 @@ class MainActivity : ComponentActivity() {
         ui.message.text = when {
             !cameraAllowed -> "Enable the camera for a live check, or try a practice scene."
             busy -> "Checking a fresh camera frame…"
-            choice != null && !room.done -> "Camera " + room.camera + " · " + when (choice.adjustment) {
-                "TIGHTEN_CURRENT" -> "Move closer or zoom in for a " + choice.framing.lowercase() + " view."
-                "WIDEN_CURRENT" -> "Widen the view to include more of the scene."
-                else -> "Hold the current " + choice.framing.lowercase() + " framing."
-            } + if (choice.backup) " This camera is a backup." else ""
+            choice != null && !room.done -> when (choice.adjustment) {
+                "TIGHTEN_CURRENT" -> "Move closer or zoom in."
+                "WIDEN_CURRENT" -> "Step back if clear, or zoom out."
+                else -> "Keep the camera where it is."
+            }
+            room.size == 1 && room.round.isBlank() -> if (name.isBlank()) "Set your subject in Direction sheet."
+                else "Subject: $name"
             else -> room.note
         }
+        ui.setCueReason(if (choice != null && !room.done && !busy) {
+            val framing = choice.framing.lowercase()
+            val role = if (choice.backup) "Your camera covers the backup $framing view."
+                else "Your camera covers the $framing view."
+            role + if (room.accepted) " Mark ready when the shot is set." else ""
+        } else "")
         ui.receipt.text = receipt
         ui.receipt.visibility = if (receipt.isBlank()) View.GONE else View.VISIBLE
         ui.totals.text = listOfNotNull(
@@ -295,9 +348,9 @@ class MainActivity : ComponentActivity() {
         ).joinToString("    ")
         ui.totals.visibility = if (ui.totals.text.isBlank()) View.GONE else View.VISIBLE
         ui.check.text = when {
-            busy -> "Checking…"
+            busy -> checkingLabel()
             room.needsFrame -> "I see the subject · Check frame"
-            choice != null && !room.accepted -> "Accept framing"
+            choice != null && !room.accepted -> "Accept cue"
             room.accepted && !room.done -> "My shot is ready"
             canVerify -> "Verify fresh views"
             !host -> "Waiting for lead camera"
@@ -356,6 +409,10 @@ class MainActivity : ComponentActivity() {
         if (!::ui.isInitialized) return
         ui.root.requestLayout()
         camera.updateViewport()
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        if (::ui.isInitialized) outState.putBoolean("direction_sheet", ui.sheetOpen)
+        super.onSaveInstanceState(outState)
     }
     override fun onStart() {
         super.onStart()

@@ -1,57 +1,63 @@
 # CrewCam
 
-When a graduate lifts her diploma, two relatives can both zoom in and miss the family applauding beside her. CrewCam checks each phone's view before the moment happens. It tells the operators who can hold a wider shot and who can move closer. After they adjust, each phone checks a new frame. Each operator keeps their own original recording.
+**Two phones. One moment. Two useful shots.** CrewCam checks each phone's camera view before the moment happens, so people filming together don't come home with the same shot.
 
-**Why it matters:** phones filming the same moment end up with complementary shots, one wide and one closer, instead of two copies of the same angle. Gemini Nano 4 runs the framing check on each phone through Firebase AI Logic, and a phone uses the cloud only when its own operator allows it.
+![Frames from two phone recordings: camera A is close on the runner, and camera B includes the runner and the clapping supporter](docs/images/two-phone-originals.jpg)
 
-[한국어 문서](docs/ko/README.md)
+_Frames from the two phones' originals after CrewCam 1.0.2 asked B to widen and verified both new views on device. The phones filmed a generated scene on a monitor. The images are cropped to remove the monitor's edges, and the recordings were not synchronized._
 
-## Try it on Android
+**Why it matters:** people who film the same finish line, graduation or performance often all zoom in on the same person. With CrewCam, one camera can stay close while another keeps the scene around them. Each operator keeps their own original recording.
 
-**Version 0.5 is available to the Firebase judging group.** I downloaded build 7 on a Galaxy S25 Ultra through the tester email and verified its SHA-256 against the signed APK. The new camera layout keeps the framing action and record button visible. Open **Settings** for the one-phone rehearsal, saved original and sample checks. Use **Crew setup** to select a solo phone, a lead or a member. [0.5 build and field record](docs/validation/2026-11-29/final-candidate.md) · [Judge instructions](docs/JUDGE_GUIDE.md)
+## How it uses hybrid inference
 
-<details><summary>Earlier builds and distribution evidence</summary>
+A crew is whatever phones your friends brought. Some have Gemini Nano and some don't.
 
-The first verified download through the Devpost invitation was **0.1-hybrid (1)**. On a Galaxy S25 Ultra, that release passed Play Integrity following a fresh install, ran Gemini Nano 4, used the cloud and demonstrated automatic fallback. A tester downloaded the identical signed APK through the judging invitation. The phone's operator also recorded and played a new original. [0.1 measurements](docs/validation/2026-11-19/README.md) · [Judge instructions](docs/JUDGE_GUIDE.md)
+- **On the phone by default.** Each phone checks its own frame through Firebase AI Logic in `ONLY_ON_DEVICE` mode, so that frame is never sent to the cloud.
+- **In the cloud with consent.** An operator can choose **Allow cloud fallback** for their own phone. It then uses `PREFER_ON_DEVICE`, and the SDK uses a Gemini cloud model when no local model is available. If a local answer is invalid, the app can also retry in the cloud.
+- **The source is always visible.** CrewCam reads `inferenceSource` from each response and shows whether the answer came from the phone or the cloud.
+- **The rules are predictable.** Gemini locates the subject. Kotlin code turns its size into wide, medium or close and assigns different views. It asks for new frames before it confirms them.
 
-**Version 0.2** adds photo selection and a one-phone rehearsal. In a controlled trial on the S25 Ultra, keeping two virtual views wide prompted a retry. Tightening virtual B produced a verified wide and medium pair on the later frame. [Measured 0.2 results](docs/validation/2026-11-19/crew-ui.md) · [Rehearsal and reproduction](docs/REHEARSAL.md)
+Firebase App Check protects the calls. Release builds use Play Integrity.
 
-**Version 0.3** keeps numbered suggestions in the photo picker. Firebase AI Logic requests the boxes on the phone using the frozen image. You can immediately tap a detail or draw a box. In a paired test with a staged rover, an S25 Ultra held a wide shot and a Fold8 zoomed in. Both phones confirmed the new wide and medium views and saved originals. Later checks flagged the rover near the edge after the mounts moved. [Signed build and device checks](docs/validation/2026-11-28/README.md)
+## Try it
 
-**Version 0.4** uses Firebase's structured-output API for on-device framing. The Fold8 correctly classified three orange-ball checks and a live camera view of the staged rover on the phone. In 0.3 this phone had required an authorized cloud retry for the rover. [Same-device comparison](docs/validation/2026-11-29/README.md)
+**One phone:** open **Try the rehearsal**. It plays a bundled, generated race scene in two virtual views. On a phone without Gemini Nano, tap **Analysis: On this phone** and choose **Allow cloud fallback** before you start.
 
-**Version 0.4.2** accepts a single complete observation returned inside an array by the S25 Ultra's on-device text fallback. Both that phone and the Fold8 located the test ball and returned local readings while viewing the same staged graduation scene. In the paired check the Fold8 reported a close shot and the S25 Ultra reported the subject near the edge. CrewCam asked for a framing adjustment before assigning roles. [Paired graduation results](docs/validation/2026-11-29/README.md#paired-on-device-check-on-042)
+**Two phones:** pair them in **Crew setup**, name one subject and tap **Check team framing**. Follow the suggestions, mark both shots ready and tap **Verify fresh views**. Each phone then records its own silent MP4.
 
-</details>
+[Installation and judging guide](docs/JUDGE_GUIDE.md) · [Rehearsal details](docs/REHEARSAL.md) · [한국어 문서](docs/ko/README.md)
 
-1. Open **CrewCam Hybrid**. **Try the rehearsal** uses a local video and two virtual crops. **Settings → Sample checks** draws an orange ball on the phone. Both start without camera or Nearby permission. On a phone without a local model, use the cloud and local-first samples or allow cloud fallback. [Which phone you need](docs/JUDGE_GUIDE.md#which-phone-you-need) For a real scene tap **Enable camera**. [Rehearsal steps](docs/REHEARSAL.md)
-2. Name a subject. **Select in photo** freezes the current camera view. Tap a detected candidate or drag around a distinctive detail, then **Use selection**. **Check my frame** matches that reference in a later full frame on this phone. The model locates the whole subject in that frame. Its box must agree with the matched point. An ambiguous reference, changed orientation or conflicting box prompts another selection. **Clear selection** returns to a name-only check.
-3. For a crew, the leader opens **Crew setup → Lead a crew**. Each other phone chooses **Join a crew** and the same total count. Confirm the matching Nearby digits on both sides. Each camera has its own cloud preference and sees the subject before it shares its observation.
-4. The leader names the subject and selects **Check team framing**. Each member confirms the subject and checks their frame. Accept or decline the suggestion on each phone, adjust the shot, then select **My shot is ready**. On the leader use **Verify fresh views**. Each other phone confirms its new view. A pass requires the fresh observations to match distinct assigned angles.
-5. **Record original** and **Stop recording** save a silent MP4 on each phone. On Android 10 or newer, open Movies/CrewCam in the gallery or use **Play last original**. Recordings use each camera's local clock. No timecode synchronization is assumed.
+## What we tested
 
-**On this phone** is the default. **Allow cloud fallback** authorizes Google to process that phone’s reduced full frame, subject text and a matched point when selected. Nearby sends the framing, source and time to the paired lead. Each member can separately turn **Crew photo on** to include a JPEG at most 192 pixels on its long side with that check. Photos default off. Turning sharing off removes that camera’s current picture from the lead. Fresh rounds, new takes and disconnections clear prior check photos. A member confirms the subject in its own view. The source photo and selection coordinates from A are never used as coordinates on B.
+**Two phones:** a Galaxy Z Fold8 and a Galaxy S25 Ultra started with close views of a runner on a monitor. CrewCam asked the S25 Ultra to widen. After it did, both phones verified the new views on device and saved their originals. In a matched control, B did not move and CrewCam asked for another check. These were trials 4 and 5 of five. Two earlier trials failed on the second phone's new check for an unknown reason, and one asked for another check before assigning roles. This is not a success rate.
 
-The lead’s **Checked views** display the actual check time per phone. **Crew roles** shows current and assigned framing, the physical cue, acceptance, readiness, fresh verification and saved-original status. A lead waiting for other phones can check its own camera. With space to move, a camera operator may enable **I have space to step back** to permit a wider assignment at minimum zoom. A live trial still needs a fresh result after the move.
+**One device, two virtual views:** the rehearsal was also verified in 1.0.2 on both routes. One extra tablet run was interrupted by the test automation and is not counted as a pass or a retry.
+
+| Device | Where the checks ran | Result | Time per check |
+| --- | --- | --- | --- |
+| Galaxy S25 Ultra, on-device only | `ON_DEVICE`, `nano-v4-fast` | Verified | 10.4–14.3 s |
+| Galaxy S25 Ultra, on-device only, **Wi-Fi and mobile data off** | `ON_DEVICE`, `nano-v4-fast` | Verified | 7.5–10.8 s |
+| Galaxy Tab S7+, no local model, cloud fallback allowed | `IN_CLOUD`, `gemini-3.5-flash-lite` | Verified | 2.0–5.0 s |
+
+In a 1.0.1 control on the tablet, keeping both views unchanged asked for another check. Each rehearsal used one device with two virtual views, not two cameras. [All trials and test records](docs/validation/README.md)
 
 ## Build and configure
 
-Use JDK 17 or 21, Android SDK platform 35 with build tools 35.0.0, and the checked-in Gradle 8.9 wrapper. Set JAVA_HOME and ANDROID_HOME to your installed paths. The entry uses AGP 8.7.3 and CameraX 1.4.2. Kotlin 2.4.0 is needed for the metadata in ML Kit's transitive schema library. The original 055 repository keeps its own toolchain.
+Use JDK 17 or 21, Android SDK platform 35 with build tools 35.0.0, and the included Gradle 8.9 wrapper. Set `JAVA_HOME` and `ANDROID_HOME`.
 
-Register `com.galaxycrew.crewcam.hybrid` in a Firebase project. Enable Firebase AI Logic with the Gemini Developer API and App Check. Save its Android client configuration as `app/google-services.json`, which Git ignores. A source-only checkout can build and exercise policy tests without that file. Configured inference requires a real Firebase app. [Firebase Android setup](https://firebase.google.com/docs/ai-logic/hybrid/android/get-started)
+To run inference, register `com.galaxycrew.crewcam.hybrid` in a Firebase project. Enable Firebase AI Logic with the Gemini Developer API and App Check, then save the Android configuration as `app/google-services.json`. Git ignores that file. Without it, the source still builds and the unit tests run. [Firebase Android setup](https://firebase.google.com/docs/ai-logic/hybrid/android/get-started)
 
 ```sh
 bash scripts/build-local.sh :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 ```
 
-Windows developers can stage the same inputs on a local SSD using `scripts/build-windows.ps1 -Sdk <sdk-path> -Java <jdk-path>`. The script prints the build output directory. The debug APK path under either build is `app/build/outputs/apk/debug/app-debug.apk`. Register the debug provider's per-install token privately in the project's App Check panel. Release builds use Play Integrity. Keep tokens and signing keys out of version control. [Debug provider](https://firebase.google.com/docs/app-check/android/debug-provider) · [Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider)
+On Windows you can use `scripts/build-windows.ps1 -Sdk <sdk-path> -Java <jdk-path>`. The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Debug builds need a [debug token](https://firebase.google.com/docs/app-check/android/debug-provider) registered in App Check. Release builds use [Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider). Keep tokens and signing keys out of Git.
 
-## Verify the implementation
+## Where to look in the code
 
-The actual call to Firebase AI Logic is in [HybridInference.kt](app/src/main/java/com/galaxycrew/crewcam/HybridInference.kt). CameraX supplies a new sensor timestamp. [TeamRound.kt](app/src/main/java/com/galaxycrew/crewcam/TeamRound.kt) checks each camera's own frame sequence, accepted role and observed framing. A new run invalidates outstanding assignments.
+- [HybridInference.kt](app/src/main/java/com/galaxycrew/crewcam/HybridInference.kt): Firebase AI Logic calls, route selection, typed output and response source
+- [FrameGrounding.kt](app/src/main/java/com/galaxycrew/crewcam/FrameGrounding.kt): subject location to framing size
+- [CoverageAllocator.kt](app/src/main/java/com/galaxycrew/crewcam/CoverageAllocator.kt): view assignment
+- [TeamRound.kt](app/src/main/java/com/galaxycrew/crewcam/TeamRound.kt): acceptance and fresh-frame checks
 
-On a debug installation, `scripts/sample_check.py` matches the installed APK digest and exports each outcome. Add `--require-nano4` to the local sample to check the actual model name. The stable-model sample pins the stable category and calls the SDK with one image in local-first mode. If stable is unavailable, the SDK can fall back even on a phone with a working preview model. The result displays what happened on this installation.
-
-An ambiguous model response earns no framing cue. Repeated JSON fields cause a schema failure. A malformed local answer can trigger one new inference on the same frame. Strictly local mode retries on the device. When the operator has allowed cloud fallback, the application can retry in the cloud. The request journal links both attempts. This recovery is separate from the SDK routing a request automatically.
-
-[Entry plan and official sources](docs/ENTRY_PLAN.md) · [Evaluation and demo shot list](docs/DEMO_AND_EVALUATION.md) · [Inherited work and new development](docs/PROVENANCE.md) · [License](LICENSE)
+Development of this Firebase entry began on November 17, 2026. It reuses framing thresholds, angle allocation and Nearby pairing from an earlier CrewCam prototype. [Reused and new work](docs/PROVENANCE.md) · [Viewfinder design](docs/design/CrewCam-A-Open-Viewfinder.png) · [Direction sheet design](docs/design/CrewCam-B-Direction-Sheet.png) · [Apache-2.0 license](LICENSE)

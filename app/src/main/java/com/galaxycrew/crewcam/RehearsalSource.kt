@@ -44,6 +44,30 @@ internal data class VirtualCrop(val x: Float = 0f, val y: Float = 0f, val fracti
             (box.bottom - y) / fraction,
         )
 
+    /**
+     * CLOSE crop for an upright subject: the subject is [CLOSE_SUBJECT_RATIO] times as tall as the crop,
+     * centered horizontally, with [CLOSE_HEADROOM] of the crop above its top. The head stays visible and
+     * the lower body is cut off. [box] is in this crop's own coordinates. Returns null for a subject that
+     * is wider than tall, which keeps the centered CLOSE framing.
+     */
+    fun closeOnUpright(box: UnitBox): VirtualCrop? {
+        if (box.width > box.height) return null
+        val size = (box.height * fraction / CLOSE_SUBJECT_RATIO).coerceIn(maxOf(.12f, fraction / 6f), 1f)
+        val centerX = x + box.x * fraction
+        val top = y + box.top * fraction
+        return VirtualCrop(
+            (centerX - size / 2).coerceIn(0f, 1f - size),
+            (top - CLOSE_HEADROOM * size).coerceIn(0f, 1f - size),
+            size,
+        )
+    }
+
+    /** Whether a chosen detail, in source coordinates, stays well inside this crop as the subject moves. */
+    fun holds(detail: UnitBox): Boolean {
+        val inner = DETAIL_MARGIN..1f - DETAIL_MARGIN
+        return (detail.x - x) / fraction in inner && (detail.y - y) / fraction in inner
+    }
+
     fun scaledAround(cx: Float, cy: Float, zoom: Float): VirtualCrop {
         val size = (fraction / zoom).coerceIn(.12f, 1f)
         return VirtualCrop(
@@ -53,6 +77,10 @@ internal data class VirtualCrop(val x: Float = 0f, val y: Float = 0f, val fracti
         )
     }
 }
+
+private const val CLOSE_SUBJECT_RATIO = 1.35f
+private const val CLOSE_HEADROOM = .08f
+private const val DETAIL_MARGIN = .15f
 
 internal data class MovieFrame(val image: Bitmap, val ptsUs: Long, val index: Int) {
     val id
@@ -82,7 +110,16 @@ private constructor(
     private val media: MediaMetadataRetriever,
 ) {
     val generated
-        get() = digest == FLOW_SHA
+        get() = BuiltIn.entries.any { it.digest == digest }
+
+    /** Source times of the starting and the later frame; the First Finish runner needs earlier ones. */
+    val initialUs = initialUsFor(digest)
+    val freshUs = freshUsFor(digest)
+
+    enum class BuiltIn(val asset: String, val digest: String) {
+        BIRTHDAY("first-birthday.mp4", FLOW_SHA),
+        FIRST_FINISH("first-finish.mp4", "1682653b666f30846c4612691300484771f2fc6a72414788cfbcee81a9a621b9"),
+    }
 
     @Synchronized
     fun frame(requestedUs: Long): MovieFrame {
@@ -96,14 +133,24 @@ private constructor(
 
     companion object {
         const val FLOW_SHA = "60d091cc8a30f0664fa750264d7e402c80ce98a8c04e51fb5c6b058a90cc93a9"
-        const val INITIAL_US = 500_000L
-        const val FRESH_US = 1_500_000L
+        private const val DEFAULT_INITIAL_US = 500_000L
+        private const val DEFAULT_FRESH_US = 1_500_000L
+        private const val FIRST_FINISH_INITIAL_US = 250_000L
+        private const val FIRST_FINISH_FRESH_US = 750_000L
+        /** Every clip must span this long, whichever frames it is read at. */
+        private const val MIN_SPAN_US = 1_500_000L
 
-        fun open(context: Context, uri: Uri? = null): RehearsalSource? {
+        fun initialUsFor(digest: String) =
+            if (digest == BuiltIn.FIRST_FINISH.digest) FIRST_FINISH_INITIAL_US else DEFAULT_INITIAL_US
+
+        fun freshUsFor(digest: String) =
+            if (digest == BuiltIn.FIRST_FINISH.digest) FIRST_FINISH_FRESH_US else DEFAULT_FRESH_US
+
+        fun open(context: Context, uri: Uri? = null, builtIn: BuiltIn = BuiltIn.FIRST_FINISH): RehearsalSource? {
             val input =
                 if (uri == null)
                     try {
-                        context.assets.open("rehearsal/first-birthday.mp4")
+                        context.assets.open("rehearsal/" + builtIn.asset)
                     } catch (_: java.io.FileNotFoundException) {
                         return null
                     }
@@ -127,6 +174,8 @@ private constructor(
                         }
                     }
                 }
+                val digest = hex(hash.digest())
+                val sampleLimitUs = maxOf(freshUsFor(digest), MIN_SPAN_US) + 1_000_000
                 val extractor = MediaExtractor()
                 val times = mutableListOf<Long>()
                 try {
@@ -142,17 +191,16 @@ private constructor(
                     while (extractor.sampleTime >= 0 && times.size < 1000) {
                         val stamp = extractor.sampleTime
                         times.add(stamp)
-                        if (stamp > FRESH_US + 1_000_000 || !extractor.advance()) break
+                        if (stamp > sampleLimitUs || !extractor.advance()) break
                     }
                 } finally {
                     extractor.release()
                 }
-                require(times.isNotEmpty() && times.max() >= FRESH_US) {
+                require(times.isNotEmpty() && times.max() >= MIN_SPAN_US) {
                     "The clip must span at least 1.5 seconds."
                 }
                 retriever.setDataSource(dest.path)
-                val digest = hex(hash.digest())
-                if (uri == null) require(digest == FLOW_SHA)
+                if (uri == null) require(digest == builtIn.digest)
                 success = true
                 return RehearsalSource(dest, digest, times.distinct().sorted(), retriever)
             } finally {

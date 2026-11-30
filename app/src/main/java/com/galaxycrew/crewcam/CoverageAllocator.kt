@@ -9,6 +9,17 @@ internal class CoverageUnavailable : IllegalStateException(
  * Never upgrades a match verdict; identical wording cannot count as different coverage. */
 internal object CoverageAllocator {
     data class Choice(val camera: String, val framing: String, val adjustment: String, val backup: Boolean = false)
+
+    /** Wording for a failed assignment, chosen from the framing each camera actually reported. */
+    fun unavailableMessage(framings: Collection<String>): String {
+        val all = if (framings.size > 2) "All" else "Both"
+        return when (framings.distinct().singleOrNull()) {
+            "CLOSE" -> "$all views are tight. Widen one camera by zooming out or stepping back, then check again."
+            "MEDIUM" -> "$all views are medium. Give one camera room to widen, then check again."
+            "WIDE" -> "$all views are wide. Center the subject in one camera, then check again."
+            else -> "Give one camera more room, then check again."
+        }
+    }
     fun assign(
         observations: Map<String, CoverageObservation>,
         previousTargets: Map<String, String> = emptyMap(),

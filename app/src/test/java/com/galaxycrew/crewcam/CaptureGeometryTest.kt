@@ -8,6 +8,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CaptureGeometryTest {
+    @Test fun closedDirectionSheetGivesAllAvailableSpaceToTheViewfinder() {
+        assertEquals(CaptureGeometry(false, 386, 688),
+            CaptureGeometry.fit(386, 688, 1f, landscape = false, expanded = false))
+        assertEquals(CaptureGeometry(false, 980, 450),
+            CaptureGeometry.fit(980, 450, 1f, landscape = true, expanded = false))
+        assertEquals(CaptureGeometry(true, 640, 450),
+            CaptureGeometry.fit(980, 450, 1f, landscape = true, expanded = true))
+        assertEquals(CaptureGeometry(false, 386, 421),
+            CaptureGeometry.fit(386, 688, 1f, landscape = false, expanded = true))
+    }
+
     @Test fun landscapeGivesThePreviewMostOfTheWidthAndKeepsAUsableRail() {
         for ((width, height) in listOf(624 to 268, 836 to 348, 1190 to 560)) {
             val geometry = CaptureGeometry.fit(width, height, 1f, landscape = true)
